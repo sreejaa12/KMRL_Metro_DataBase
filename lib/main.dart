@@ -1,8 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:kmrldb/firebase_options.dart';
-import 'package:kmrldb/presentation/pages/logins/signuppage.dart';
-import 'package:kmrldb/presentation/pages/screens/documentscrreen.dart';
 import 'package:kmrldb/presentation/widgets/bottombar.dart';
 
 void main() async{
