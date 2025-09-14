@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:kmrldb/presentation/pages/logins/loginpage.dart';
 import 'package:kmrldb/presentation/widgets/bottombar.dart';
+
 class AuthWrapper extends StatelessWidget {
   const AuthWrapper({super.key});
 
@@ -11,17 +12,19 @@ class AuthWrapper extends StatelessWidget {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        } else if (snapshot.hasError) {
+          return const Scaffold(
+            body: Center(child: Text("Something went wrong!")),
+          );
         } else if (snapshot.hasData) {
-         
           return const Bottombar();
         } else {
-          
           return const Loginpage();
         }
       },
     );
   }
 }
-// await FirebaseAuth.instance.signOut();
-

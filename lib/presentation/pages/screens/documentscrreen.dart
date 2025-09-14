@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:kmrldb/data/file_upload.dart';
+import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:timeago/timeago.dart' as timeago;
 
 class DocumentScreen extends StatelessWidget {
   const DocumentScreen({super.key});
@@ -12,10 +17,7 @@ class DocumentScreen extends StatelessWidget {
         elevation: 1,
         title: Row(
           children: [
-            Image.asset(
-              "assets/images/metrologo.png", 
-              height: 30,
-            ),
+            Image.asset("assets/images/metrologo.png", height: 30),
             const SizedBox(width: 8),
             const Text(
               "KMRL Connect",
@@ -35,7 +37,7 @@ class DocumentScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-         
+            /// Search bar (not functional yet)
             TextField(
               decoration: InputDecoration(
                 hintText: "Search Documents",
@@ -51,53 +53,87 @@ class DocumentScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-           
+            /// Upload Section
             Text(
               "Upload Documents",
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold,fontSize:18),
+              style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
             ),
             const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade400),
-                borderRadius: BorderRadius.circular(12),
-                color: Colors.white,
-              ),
-              child: Column(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: Colors.blue.shade50,
-                    radius: 28,
-                    child: const Icon(
-                      Icons.upload_file,
-                      color: Colors.blue,
-                      size: 30,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    "Tap the button to upload\ndocuments from your device",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.black54,fontSize: 16),
-                  ),
-                  const SizedBox(height: 10),
-                  ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+            Consumer<FileUploadProvider>(
+              builder: (context, provider, _) {
+                return Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.2),
+                        spreadRadius: 2,
+                        blurRadius: 5,
+                        offset: const Offset(0, 3),
                       ),
-                    ),
-                    child:  Text("Select files to upload",style:TextStyle(color:const Color.fromARGB(255, 255, 255, 255),fontWeight:FontWeight.bold),),
+                    ],
                   ),
-                ],
-              ),
+                  child: Column(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: Colors.blue.shade50,
+                        radius: 28,
+                        child: const Icon(
+                          Icons.upload_file,
+                          color: Colors.blue,
+                          size: 30,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        "Tap the button to upload\ndocuments from your device",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.black54, fontSize: 16),
+                      ),
+                      const SizedBox(height: 10),
+                      provider.isLoading
+                          ? const CircularProgressIndicator()
+                          : ElevatedButton(
+                            onPressed: () {
+                              provider.pickAndStoreFileLink();
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                            child: const Text(
+                              "Select files to upload",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                      if (provider.uploadedFileURL != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          "Uploaded: ${provider.uploadedFileURL}",
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
             ),
+
             const SizedBox(height: 20),
 
             /// All Documents Header
@@ -113,35 +149,62 @@ class DocumentScreen extends StatelessWidget {
                 ),
                 TextButton.icon(
                   onPressed: () {},
-                  icon: const Icon(Icons.filter_list, size: 18,color:Colors.black,),
-                  label:  Text("Filter", style: TextStyle(fontSize: 16,color:Colors.black,fontWeight:FontWeight.w600),)
+                  icon: const Icon(
+                    Icons.filter_list,
+                    size: 18,
+                    color: Colors.black,
+                  ),
+                  label: Text(
+                    "Filter",
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
 
-         
+            /// Documents List
             Expanded(
-              child: ListView(
-                children: const [
-                  DocumentTile(
-                    title: "Budget Report Q4",
-                    subtitle: "uploaded 2 days ago",
-                    color: Colors.blue,
-                    icon: Icons.insert_drive_file,
-                  ),
-                  DocumentTile(
-                    title: "Maintainence Schedule",
-                    subtitle: "uploaded 5 days ago",
-                    color: Colors.green,
-                    icon: Icons.calendar_today,
-                  ),
-                  DocumentTile(
-                    title: "Employee Handbook",
-                    subtitle: "uploaded 1 week ago",
-                    color: Colors.red,
-                    icon: Icons.menu_book,
-                  ),
-                ],
+              child: StreamBuilder<QuerySnapshot>(
+                stream:
+                    FirebaseFirestore.instance
+                        .collection('documents')
+                        .orderBy('uploadedAt', descending: true)
+                        .snapshots(),
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final docs = snapshot.data!.docs;
+
+                  if (docs.isEmpty) {
+                    return const Center(
+                      child: Text("No documents uploaded yet."),
+                    );
+                  }
+
+                  return ListView.builder(
+                    itemCount: docs.length,
+                    itemBuilder: (context, index) {
+                      final doc = docs[index];
+                      final timestamp =
+                          (doc['uploadedAt'] as Timestamp).toDate();
+                      final timeAgo = timeago.format(timestamp);
+
+                      return DocumentTile(
+                        title: doc['filename'],
+                        subtitle: "uploaded $timeAgo",
+                        color: Colors.blue,
+                        icon: Icons.insert_drive_file,
+                        url: doc['url'],
+                        docId: doc.id,
+                      );
+                    },
+                  );
+                },
               ),
             ),
           ],
@@ -156,6 +219,8 @@ class DocumentTile extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final Color color;
+  final String url;
+  final String docId; // Firestore document ID
 
   const DocumentTile({
     super.key,
@@ -163,7 +228,8 @@ class DocumentTile extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.color,
-    // required this.containerColor,
+    required this.url,
+    required this.docId,
   });
 
   @override
@@ -173,11 +239,18 @@ class DocumentTile extends StatelessWidget {
       elevation: 5,
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: ListTile(
+        onTap: () async {
+          if (await canLaunchUrl(Uri.parse(url))) {
+            await launchUrl(Uri.parse(url));
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text("Could not open file URL")),
+            );
+          }
+        },
         leading: Container(
-            
           decoration: BoxDecoration(
-           
-            color: lightenColor(color, 0.3), 
+            color: lightenColor(color, 0.3),
             borderRadius: BorderRadius.circular(8),
           ),
           padding: const EdgeInsets.all(8),
@@ -185,7 +258,53 @@ class DocumentTile extends StatelessWidget {
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(subtitle),
-        trailing: const Icon(Icons.more_vert),
+        trailing: IconButton(
+          icon: const Icon(Icons.delete, color: Colors.red),
+          onPressed: () async {
+           
+            final confirm = await showDialog<bool>(
+              context: context,
+              builder:
+                  (context) => AlertDialog(
+                    backgroundColor:Colors.white,
+                    title: const Text("Delete Document"),
+                    content: const Text(
+                      "Are you sure you want to delete this document?",
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: const Text("Cancel"),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        child: const Text(
+                          "Delete",
+                          style: TextStyle(color: Colors.red),
+                        ),
+                      ),
+                    ],
+                  ),
+            );
+
+            if (confirm == true) {
+              try {
+                // Delete from Firestore
+                await FirebaseFirestore.instance
+                    .collection('documents')
+                    .doc(docId)
+                    .delete();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Document deleted")),
+                );
+              } catch (e) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text("Failed to delete: $e")));
+              }
+            }
+          },
+        ),
       ),
     );
   }
