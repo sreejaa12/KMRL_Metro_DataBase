@@ -1,15 +1,315 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
 
-class SerachBarScreen extends StatefulWidget {
-  const SerachBarScreen({super.key});
+class ReportPage extends StatefulWidget {
+  const ReportPage({super.key});
 
   @override
-  State<SerachBarScreen> createState() => _SerachBarScreenState();
+  State<ReportPage> createState() => _ReportPageState();
 }
 
-class _SerachBarScreenState extends State<SerachBarScreen> {
+class _ReportPageState extends State<ReportPage> {
+  File? _image;
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _descController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
+
+  String? selectedCategory;
+  bool _isLoadingLocation = false;
+
+  Future<void> _takePhoto() async {
+    try {
+      final pickedImage =
+          await ImagePicker().pickImage(source: ImageSource.camera);
+      if (pickedImage == null) return;
+
+      setState(() {
+        _image = File(pickedImage.path);
+      });
+
+      // Fetch location only after taking photo
+      await _getCurrentLocation();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Camera error: $e"),
+        backgroundColor: Colors.red,
+      ));
+    }
+  }
+
+  Future<void> _getCurrentLocation() async {
+    setState(() => _isLoadingLocation = true);
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        await Geolocator.openLocationSettings();
+        setState(() => _isLoadingLocation = false);
+        return;
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          setState(() => _isLoadingLocation = false);
+          return;
+        }
+      }
+      if (permission == LocationPermission.deniedForever) {
+        setState(() => _isLoadingLocation = false);
+        return;
+      }
+
+      Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high);
+
+      List<Placemark> placemarks =
+          await placemarkFromCoordinates(position.latitude, position.longitude);
+
+      String address = "";
+      if (placemarks.isNotEmpty) {
+        final place = placemarks.first;
+        address =
+            "${place.street}, ${place.subLocality}, ${place.locality}, ${place.administrativeArea}, ${place.country}";
+      } else {
+        address =
+            "Lat: ${position.latitude}, Lng: ${position.longitude} (No address found)";
+      }
+
+      setState(() {
+        _locationController.text = address;
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Failed to get location: $e"),
+        backgroundColor: Colors.red,
+      ));
+    } finally {
+      setState(() => _isLoadingLocation = false);
+    }
+  }
+
+  void submitReport() {
+    if (selectedCategory == null ||
+        _titleController.text.isEmpty ||
+        _descController.text.isEmpty ||
+        _locationController.text.isEmpty ||
+        _image == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Please fill all fields, capture photo, and add location"),
+        backgroundColor: Colors.red,
+      ));
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text("Report submitted successfully!"),
+      backgroundColor: Colors.green,
+    ));
+  }
+
+  Widget _buildCategoryButton(String title, IconData icon) {
+  final isSelected = selectedCategory == title;
+  return GestureDetector(
+    onTap: () => setState(() => selectedCategory = title),
+    child: Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isSelected ? Colors.blue.shade50 : Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+            color: isSelected ? Colors.blue : Colors.grey.shade400, width: 1),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,  // 👈 Center content
+        children: [
+          Icon(icon, size: 32, color: Colors.blue),
+          const SizedBox(height: 8),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 13, fontWeight: FontWeight.w500)),
+        ],
+      ),
+    ),
+  );
+}
+
+
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Report an Issue",
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        centerTitle: true,
+        elevation: 0,
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Category section
+            const Text("Select a Category",
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 12),
+            GridView.count(
+              shrinkWrap: true,
+              crossAxisCount: 3,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                _buildCategoryButton("Safety", Icons.health_and_safety),
+                _buildCategoryButton("Maintenance", Icons.build),
+                _buildCategoryButton("Passenger", Icons.people),
+                _buildCategoryButton("Technical", Icons.settings),
+                _buildCategoryButton("Security", Icons.security),
+                _buildCategoryButton("Others", Icons.more_horiz),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            // Title
+            TextField(
+              controller: _titleController,
+              decoration: InputDecoration(
+                labelText: "Report Title",
+                hintText: "Eg: Broken seat inside coach",
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+            const SizedBox(height: 16),
+            
+            //select role
+            // Select Role Dropdown
+DropdownButtonFormField<String>(
+  dropdownColor: Colors.white,
+  isExpanded: true,
+  decoration: InputDecoration(
+    labelText: "Select Role",
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+  ),
+  items: const [
+    DropdownMenuItem(value: "Operations Department", child: Text("Operations Department")),
+    DropdownMenuItem(value: "Engineering & Maintenance", child: Text("Engineering & Maintenance")),
+    DropdownMenuItem(value: "Rolling Stock (Trains)", child: Text("Rolling Stock (Trains)")),
+    DropdownMenuItem(value: "Signaling & Electrical (S&T / E&M)", child: Text("Signaling & Electrical (S&T / E&M)")),
+    DropdownMenuItem(value: "Procurement & Stores (Materials Management)", child: Text("Procurement & Stores (Materials Management)")),
+    DropdownMenuItem(value: "Finance Department", child: Text("Finance Department")),
+    DropdownMenuItem(value: "Human Resources (HR)", child: Text("Human Resources (HR)")),
+    DropdownMenuItem(value: "Legal & Compliance", child: Text("Legal & Compliance")),
+    DropdownMenuItem(value: "Safety Department", child: Text("Safety Department")),
+    DropdownMenuItem(value: "Environmental & CSR", child: Text("Environmental & CSR")),
+    DropdownMenuItem(value: "Executive / Board of Directors", child: Text("Executive / Board of Directors")),
+  ],
+  onChanged: (value) {
+    // Save selected department
+  },
+),
+const SizedBox(height: 16),
+
+            // Description
+            TextField(
+              controller: _descController,
+              maxLines: 4,
+              decoration: InputDecoration(
+                labelText: "Description",
+                hintText:
+                    "Eg: One of the passenger seats in coach 2 is broken and unsafe to use...",
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Capture Photo
+            // Capture Photo
+const Text("Attach Media",
+    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+const SizedBox(height: 10),
+GestureDetector(
+  onTap: _takePhoto,
+  child: Container(
+    height: 150,
+    width: double.infinity,
+    decoration: BoxDecoration(
+      border: Border.all(color: Colors.grey.shade400),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: _image == null
+        ? Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: const [
+              Icon(Icons.camera_alt, size: 40, color: Colors.grey),
+              SizedBox(height: 8),
+              Text("Tap to Capture Photo",
+                  style: TextStyle(color: Colors.grey)),
+            ],
+          )
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.file(
+              _image!,
+              width: double.infinity,
+              height: 150,        // 👈 Fixes the height
+              fit: BoxFit.cover,  // 👈 Makes it fit the container nicely
+            ),
+          ),
+  ),
+),
+
+            const SizedBox(height: 16),
+
+            // Location
+            TextField(
+              controller: _locationController,
+              readOnly: true,
+              decoration: InputDecoration(
+                labelText: "Location",
+                suffixIcon: _isLoadingLocation
+                    ? const Padding(
+                        padding: EdgeInsets.all(12.0),
+                        child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2)),
+                      )
+                    : null,
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Submit Button
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: submitReport,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                child: const Text("Submit",
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white)),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
   }
 }
