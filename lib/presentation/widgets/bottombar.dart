@@ -17,7 +17,7 @@ class _BottombarState extends State<Bottombar> {
   final List<Widget> _pages = const [
     DashboardScreen(),
     DocumentScreen(),
-    SerachBarScreen(),
+    ReportPage(),
     Profile(),
   ];
 
@@ -49,8 +49,8 @@ class _BottombarState extends State<Bottombar> {
             label: 'Documents',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.search_outlined),
-            label: 'Search',
+            icon: Icon(Icons.report_problem_outlined),
+            label: 'Report',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.account_circle_outlined),
