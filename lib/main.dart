@@ -4,7 +4,7 @@ import 'package:kmrldb/data/file_upload.dart';
 import 'package:kmrldb/data/pagecheck.dart';
 import 'package:kmrldb/firebase_options.dart';
 import 'package:provider/provider.dart';
- // AuthWrapperimport 'package:provider/provider.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,8 +26,12 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'KMRL Connect',
+        
+        
         theme: ThemeData(
           primarySwatch: Colors.blue,
+          scaffoldBackgroundColor:Colors.grey[100],
+          
         ),
         home: const AuthWrapper(),
       ),

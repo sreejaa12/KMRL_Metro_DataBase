@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kmrldb/presentation/pages/screens/directivesscreen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -149,27 +150,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ],
               ),
               SizedBox(height:8),
-              Row(
-                
-                children: [
-                  _buildStatCard(
-                    "New Directives",
-                    "12",
-                    Icons.task_alt,
-                    Colors.blue,
-                    Colors.blue[100]!,
-                  ),
-                 
-                  _buildStatCard(
-                    "Action Required",
-                    "8",
-                    Icons.pending_actions_outlined,
-                    const Color.fromARGB(255, 210, 198, 91),
-                    Colors.yellow[100]!,
-                    
-                  ),
+              GestureDetector(
+                onTap: () {
+                  // Navigate to another screen
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const Directivesscreen()));
+                },
+                child: Row(
                   
-                ],
+                  children: [
+                    _buildStatCard(
+                      "New Directives",
+                      "12",
+                      Icons.task_alt,
+                      Colors.blue,
+                      Colors.blue[100]!,
+                    ),
+                   
+                    _buildStatCard(
+                      "Action Required",
+                      "8",
+                      Icons.pending_actions_outlined,
+                      const Color.fromARGB(255, 210, 198, 91),
+                      Colors.yellow[100]!,
+                      
+                    ),
+                    
+                  ],
+                ),
               ),
                 SizedBox(height: 20),
               // Priority Documents
@@ -233,7 +240,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       width: 180,
 
       child: Card(
-        color:Colors.white,
+        color:const Color.fromARGB(255, 255, 255, 255),
             child:Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Column(
