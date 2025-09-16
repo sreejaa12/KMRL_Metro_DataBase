@@ -13,6 +13,10 @@ class ReportPage extends StatefulWidget {
 }
 
 class _ReportPageState extends State<ReportPage> {
+  String? _address;
+double? _lat;
+double? _lng;
+
   File? _image;
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
@@ -64,12 +68,12 @@ class _ReportPageState extends State<ReportPage> {
       return;
     }
 
-    // 👇 Get exact GPS location
+    // Get exact GPS location
     Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.bestForNavigation, // highest accuracy
+      desiredAccuracy: LocationAccuracy.bestForNavigation,
     );
 
-    // 👇 Convert to address
+    // Convert to address
     List<Placemark> placemarks =
         await placemarkFromCoordinates(position.latitude, position.longitude);
 
@@ -80,10 +84,10 @@ class _ReportPageState extends State<ReportPage> {
           "${place.street}, ${place.locality}, ${place.administrativeArea}, ${place.country}";
     }
 
-    // 👇 Store BOTH Lat/Lng + Address in the TextField
     setState(() {
-      _locationController.text =
-          "Lat: ${position.latitude}, Lng: ${position.longitude}\n$address";
+      _lat = position.latitude;
+      _lng = position.longitude;
+      _address = address;
     });
   } catch (e) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -94,6 +98,7 @@ class _ReportPageState extends State<ReportPage> {
     setState(() => _isLoadingLocation = false);
   }
 }
+
 
 
   void submitReport() {
@@ -266,24 +271,40 @@ GestureDetector(
             const SizedBox(height: 16),
 
             // Location
-            TextField(
-              controller: _locationController,
-              readOnly: true,
-              decoration: InputDecoration(
-                labelText: "Location",
-                suffixIcon: _isLoadingLocation
-                    ? const Padding(
-                        padding: EdgeInsets.all(12.0),
-                        child: SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2)),
-                      )
-                    : null,
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
+            // Location Container
+Container(
+  width: double.infinity,
+  padding: const EdgeInsets.all(12),
+  decoration: BoxDecoration(
+    border: Border.all(color: Colors.grey.shade400),
+    borderRadius: BorderRadius.circular(12),
+    color: Colors.grey.shade100,
+  ),
+  child: _isLoadingLocation
+      ? const Row(
+          children: [
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
             ),
+            SizedBox(width: 10),
+            Text("Fetching location..."),
+          ],
+        )
+      : (_lat != null && _lng != null && _address != null)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Latitude: $_lat"),
+                Text("Longitude: $_lng"),
+                const SizedBox(height: 6),
+                Text("Address: $_address"),
+              ],
+            )
+          : const Text("No location available"),
+),
+
             const SizedBox(height: 24),
 
             // Submit Button
@@ -309,4 +330,4 @@ GestureDetector(
       ),
     );
   }
-}
+} 
