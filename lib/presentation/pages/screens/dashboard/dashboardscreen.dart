@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:kmrldb/presentation/pages/screens/dashboard/directivesscreen.dart';
 import 'package:kmrldb/presentation/widgets/appbar.dart';
 
-
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -14,7 +13,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-
       backgroundColor: Colors.grey[100],
       appBar: AppbarCustom(),
       body: SafeArea(
@@ -23,7 +21,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              
               SizedBox(height: 20),
 
               // Welcome Card
@@ -108,7 +105,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               //   ],
               // ),
               Row(
-                
                 children: [
                   _buildStatCard(
                     "Awaiting Review",
@@ -117,53 +113,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Colors.red,
                     Colors.red[100]!,
                   ),
-                 
+
                   _buildStatCard(
                     "Approved",
                     "23",
                     Icons.check_circle,
                     Colors.green,
                     Colors.green[100]!,
-                    
                   ),
-                  
                 ],
               ),
-              SizedBox(height:8),
-              GestureDetector(
-                onTap: () {
-                  // Navigate to another screen
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const Directivesscreen()));
-                },
-                child: Row(
-                  
-                  children: [
-                    GestureDetector(
-                      onTap: (){
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => const Directivesscreen()));
-                      },
-                      child: _buildStatCard(
-                        "New Directives",
-                        "12",
-                        Icons.task_alt,
-                        Colors.blue,
-                        Colors.blue[100]!,
-                      ),
+              SizedBox(height: 8),
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (ctx) => Directivesscreen()),
+                      );
+                    },
+                    child: _buildStatCard(
+                      "New Directives",
+                      "12",
+                      Icons.task_alt,
+                      Colors.blue,
+                      Colors.blue[100]!,
                     ),
-                   
-                    _buildStatCard(
-                      "Action Required",
-                      "8",
-                      Icons.pending_actions_outlined,
-                      const Color.fromARGB(255, 210, 198, 91),
-                      Colors.yellow[100]!,
-                      
-                    ),
-                    
-                  ],
-                ),
+                  ),
+
+                  _buildStatCard(
+                    "Action Required",
+                    "8",
+                    Icons.pending_actions_outlined,
+                    const Color.fromARGB(255, 210, 198, 91),
+                    Colors.yellow[100]!,
+                  ),
+                ],
               ),
-                SizedBox(height: 20),
+              SizedBox(height: 20),
               // Priority Documents
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -215,42 +203,46 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildStatCard(
     String title,
     String count,
-   
+
     IconData icon,
     Color iconColor,
     Color iconBgColor,
   ) {
     //we have to pass the data that is fetched from the backend to this widget.
     //This data comes from the sender documents screen.
-    return GestureDetector(
-      onTap: () {
-        // Navigator.push(context, MaterialPageRoute(builder: (context) => const ReviewerDocumentscreen()));
-      },
-      child: SizedBox(
-        height: 150,
-        width: 180,
-      
-        child: Card(
-          color:const Color.fromARGB(255, 255, 255, 255),
-              child:Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Column(
-                 // mainAxisAlignment: MainAxisAlignment.start,
-                 crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height:20,),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: iconBgColor,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Icon(icon,color: iconColor,size:30,)),
-                  SizedBox(height: 10,),  
-                    Text(count,style: TextStyle(fontSize: 24,fontWeight: FontWeight.bold),),
-                    SizedBox(height: 10,),
-                    Text(title,style: TextStyle(fontSize: 14,color: Colors.grey[600]),textAlign: TextAlign.center,),
-                ],),
+    return SizedBox(
+      height: 150,
+      width: 180,
+
+      child: Card(
+        color: const Color.fromARGB(255, 255, 255, 255),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Column(
+            // mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 20),
+              Container(
+                decoration: BoxDecoration(
+                  color: iconBgColor,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Icon(icon, color: iconColor, size: 30),
               ),
+              SizedBox(height: 10),
+              Text(
+                count,
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 10),
+              Text(
+                title,
+                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

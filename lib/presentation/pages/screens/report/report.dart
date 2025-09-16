@@ -128,7 +128,7 @@ class _ReportPageState extends State<ReportPage> {
             color: isSelected ? Colors.blue : Colors.grey.shade400, width: 1),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,  // 👈 Center content
+        mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Icon(icon, size: 32, color: Colors.blue),
           const SizedBox(height: 8),
@@ -152,7 +152,8 @@ class _ReportPageState extends State<ReportPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Category section
+            // Category Selection.
+
             const Text("Select a Category",
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 12),
