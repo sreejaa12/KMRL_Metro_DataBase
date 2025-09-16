@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kmrldb/presentation/pages/screens/dashboardscreen.dart';
-import 'package:kmrldb/presentation/pages/screens/documentscrreen.dart';
+import 'package:kmrldb/presentation/pages/screens/dashboardscreens/documentscrreen.dart';
 import 'package:kmrldb/presentation/pages/screens/profile.dart';
 import 'package:kmrldb/presentation/pages/screens/serach.dart';
 

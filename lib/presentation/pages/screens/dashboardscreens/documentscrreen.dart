@@ -3,7 +3,7 @@ import 'package:kmrldb/data/file_upload.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:timeago/timeago.dart' as timeago;
-import '../../widgets/documenttile.dart';
+import '../../../widgets/documenttile.dart';
 
 class DocumentScreen extends StatelessWidget {
   const DocumentScreen({super.key});
