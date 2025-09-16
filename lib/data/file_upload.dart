@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+// ...existing code...
+import 'package:firebase_auth/firebase_auth.dart';
 
 class FileUploadProvider with ChangeNotifier {
   bool isLoading = false;
@@ -27,12 +29,34 @@ class FileUploadProvider with ChangeNotifier {
 
       uploadedFileURL = fileUrl;
 
-      // Save file info to Firestore
-      await FirebaseFirestore.instance.collection("documents").add({
+      // get current user
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        debugPrint('No authenticated user. Cannot save to user subcollection.');
+        isLoading = false;
+        notifyListeners();
+        return;
+      }
+
+      // Save file info to the user's subcollection
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .collection('documents')
+          .add({
         "filename": fileName,
         "url": fileUrl,
-        "uploadedAt": DateTime.now(),
+        "uploadedAt": FieldValue.serverTimestamp(),
+        "uploadedBy": user.uid,
       });
+
+      // If you also want a global documents collection, uncomment:
+      // await FirebaseFirestore.instance.collection("documents").add({
+      //   "filename": fileName,
+      //   "url": fileUrl,
+      //   "uploadedAt": FieldValue.serverTimestamp(),
+      //   "uploadedBy": user.uid,
+      // });
 
       isLoading = false;
       notifyListeners();

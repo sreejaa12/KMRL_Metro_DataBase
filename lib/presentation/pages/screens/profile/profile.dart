@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:kmrldb/presentation/pages/logins/loginpage.dart';
+import 'package:kmrldb/presentation/widgets/appbar.dart';
 
 class Profile extends StatefulWidget {
   const Profile({super.key});
@@ -11,29 +13,7 @@ class _ProfileState extends State<Profile> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-     appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 1,
-        title: Row(
-          children: [
-            Image.asset(
-              "assets/images/metrologo.png", // replace with your logo
-              height: 30,
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              "KMRL Connect",
-              style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_none, color: Colors.black),
-          ),
-        ],
-      ),
+     appBar: AppbarCustom(),
       body: SafeArea(
         child: Column(
           children: [
@@ -211,7 +191,8 @@ class _ProfileState extends State<Profile> {
                             child: const Text('No'),
                           ),
                           TextButton(
-                            onPressed: () => Navigator.pop(context, 'Yes'),
+                            onPressed: () => Navigator.pushReplacement(context,
+                                MaterialPageRoute(builder: (context) =>  Loginpage())),
                             child: const Text('Yes'),
                           ),
                         ],

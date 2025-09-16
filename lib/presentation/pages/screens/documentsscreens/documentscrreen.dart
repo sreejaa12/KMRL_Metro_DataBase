@@ -1,37 +1,26 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:kmrldb/data/file_upload.dart';
+import 'package:kmrldb/presentation/widgets/appbar.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../../widgets/documenttile.dart';
 
-class DocumentScreen extends StatelessWidget {
+class DocumentScreen extends StatefulWidget {
   const DocumentScreen({super.key});
 
+  @override
+  State<DocumentScreen> createState() => _DocumentScreenState();
+}
+
+class _DocumentScreenState extends State<DocumentScreen> {
+  final user = FirebaseAuth.instance.currentUser; 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[100],
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 1,
-        title: Row(
-          children: [
-            Image.asset("assets/images/metrologo.png", height: 30),
-            const SizedBox(width: 8),
-            const Text(
-              "KMRL Connect",
-              style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_none, color: Colors.black),
-          ),
-        ],
-      ),
+      appBar: AppbarCustom(),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -169,11 +158,13 @@ class DocumentScreen extends StatelessWidget {
             /// Documents List
             Expanded(
               child: StreamBuilder<QuerySnapshot>(
-                stream:
-                    FirebaseFirestore.instance
-                        .collection('documents')
-                        .orderBy('uploadedAt', descending: true)
-                        .snapshots(),
+                // stream changed to user's subcollection
+                stream: FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(user?.uid)
+                    .collection('documents')
+                    .orderBy('uploadedAt', descending: true)
+                    .snapshots(),
                 builder: (context, snapshot) {
                   if (!snapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
@@ -213,6 +204,3 @@ class DocumentScreen extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:kmrldb/presentation/pages/screens/directivesscreen.dart';
+import 'package:kmrldb/presentation/pages/screens/dashboard/directivesscreen.dart';
+import 'package:kmrldb/presentation/widgets/appbar.dart';
+
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -14,29 +16,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
 
       backgroundColor: Colors.grey[100],
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 1,
-        title: Row(
-          children: [
-            Image.asset(
-              "assets/images/metrologo.png", // replace with your logo
-              height: 30,
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              "KMRL Connect",
-              style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_none, color: Colors.black),
-          ),
-        ],
-      ),
+      appBar: AppbarCustom(),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(16),
@@ -158,12 +138,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Row(
                   
                   children: [
-                    _buildStatCard(
-                      "New Directives",
-                      "12",
-                      Icons.task_alt,
-                      Colors.blue,
-                      Colors.blue[100]!,
+                    GestureDetector(
+                      onTap: (){
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => const Directivesscreen()));
+                      },
+                      child: _buildStatCard(
+                        "New Directives",
+                        "12",
+                        Icons.task_alt,
+                        Colors.blue,
+                        Colors.blue[100]!,
+                      ),
                     ),
                    
                     _buildStatCard(
@@ -235,31 +220,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
     Color iconColor,
     Color iconBgColor,
   ) {
-    return SizedBox(
-      height: 150,
-      width: 180,
-
-      child: Card(
-        color:const Color.fromARGB(255, 255, 255, 255),
-            child:Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Column(
-               // mainAxisAlignment: MainAxisAlignment.start,
-               crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height:20,),
-                Container(
-                  decoration: BoxDecoration(
-                    color: iconBgColor,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Icon(icon,color: iconColor,size:30,)),
-                SizedBox(height: 10,),  
-                  Text(count,style: TextStyle(fontSize: 24,fontWeight: FontWeight.bold),),
-                  SizedBox(height: 10,),
-                  Text(title,style: TextStyle(fontSize: 14,color: Colors.grey[600]),textAlign: TextAlign.center,),
-              ],),
-            ),
+    //we have to pass the data that is fetched from the backend to this widget.
+    //This data comes from the sender documents screen.
+    return GestureDetector(
+      onTap: () {
+        // Navigator.push(context, MaterialPageRoute(builder: (context) => const ReviewerDocumentscreen()));
+      },
+      child: SizedBox(
+        height: 150,
+        width: 180,
+      
+        child: Card(
+          color:const Color.fromARGB(255, 255, 255, 255),
+              child:Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Column(
+                 // mainAxisAlignment: MainAxisAlignment.start,
+                 crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height:20,),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: iconBgColor,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Icon(icon,color: iconColor,size:30,)),
+                  SizedBox(height: 10,),  
+                    Text(count,style: TextStyle(fontSize: 24,fontWeight: FontWeight.bold),),
+                    SizedBox(height: 10,),
+                    Text(title,style: TextStyle(fontSize: 14,color: Colors.grey[600]),textAlign: TextAlign.center,),
+                ],),
+              ),
+        ),
       ),
     );
   }

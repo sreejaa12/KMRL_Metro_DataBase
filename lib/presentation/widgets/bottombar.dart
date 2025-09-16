@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:kmrldb/presentation/pages/screens/dashboardscreen.dart';
-import 'package:kmrldb/presentation/pages/screens/dashboardscreens/documentscrreen.dart';
-import 'package:kmrldb/presentation/pages/screens/profile.dart';
-import 'package:kmrldb/presentation/pages/screens/serach.dart';
+import 'package:kmrldb/presentation/pages/screens/dashboard/dashboardscreen.dart';
+import 'package:kmrldb/presentation/pages/screens/documentsscreens/documentscrreen.dart';
+import 'package:kmrldb/presentation/pages/screens/profile/profile.dart';
+import 'package:kmrldb/presentation/pages/screens/report/report.dart';
 
 class Bottombar extends StatefulWidget {
   const Bottombar({super.key});

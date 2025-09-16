@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:kmrldb/presentation/widgets/appbar.dart';
 
 class ReportPage extends StatefulWidget {
   const ReportPage({super.key});
@@ -41,56 +42,59 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   Future<void> _getCurrentLocation() async {
-    setState(() => _isLoadingLocation = true);
-    try {
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        await Geolocator.openLocationSettings();
-        setState(() => _isLoadingLocation = false);
-        return;
-      }
-
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied) {
-          setState(() => _isLoadingLocation = false);
-          return;
-        }
-      }
-      if (permission == LocationPermission.deniedForever) {
-        setState(() => _isLoadingLocation = false);
-        return;
-      }
-
-      Position position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high);
-
-      List<Placemark> placemarks =
-          await placemarkFromCoordinates(position.latitude, position.longitude);
-
-      String address = "";
-      if (placemarks.isNotEmpty) {
-        final place = placemarks.first;
-        address =
-            "${place.street}, ${place.subLocality}, ${place.locality}, ${place.administrativeArea}, ${place.country}";
-      } else {
-        address =
-            "Lat: ${position.latitude}, Lng: ${position.longitude} (No address found)";
-      }
-
-      setState(() {
-        _locationController.text = address;
-      });
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text("Failed to get location: $e"),
-        backgroundColor: Colors.red,
-      ));
-    } finally {
+  setState(() => _isLoadingLocation = true);
+  try {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      await Geolocator.openLocationSettings();
       setState(() => _isLoadingLocation = false);
+      return;
     }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        setState(() => _isLoadingLocation = false);
+        return;
+      }
+    }
+    if (permission == LocationPermission.deniedForever) {
+      setState(() => _isLoadingLocation = false);
+      return;
+    }
+
+    // 👇 Get exact GPS location
+    Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.bestForNavigation, // highest accuracy
+    );
+
+    // 👇 Convert to address
+    List<Placemark> placemarks =
+        await placemarkFromCoordinates(position.latitude, position.longitude);
+
+    String address = "";
+    if (placemarks.isNotEmpty) {
+      final place = placemarks.first;
+      address =
+          "${place.street}, ${place.locality}, ${place.administrativeArea}, ${place.country}";
+    }
+
+    // 👇 Store BOTH Lat/Lng + Address in the TextField
+    setState(() {
+      _locationController.text =
+          "Lat: ${position.latitude}, Lng: ${position.longitude}\n$address";
+    });
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text("Failed to get location: $e"),
+      backgroundColor: Colors.red,
+    ));
+  } finally {
+    setState(() => _isLoadingLocation = false);
   }
+}
+
 
   void submitReport() {
     if (selectedCategory == null ||
@@ -142,14 +146,7 @@ class _ReportPageState extends State<ReportPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Report an Issue",
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        centerTitle: true,
-        elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-      ),
+      appBar: AppbarCustom(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
