@@ -191,8 +191,8 @@ class _ProfileState extends State<Profile> {
                             child: const Text('No'),
                           ),
                           TextButton(
-                            onPressed: () => Navigator.pushReplacement(context,
-                                MaterialPageRoute(builder: (context) =>  Loginpage())),
+                            onPressed: () => Navigator.pushAndRemoveUntil(context,
+                                MaterialPageRoute(builder: (context) =>  Loginpage()), (route) => false),
                             child: const Text('Yes'),
                           ),
                         ],

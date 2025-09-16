@@ -14,11 +14,11 @@ class Bottombar extends StatefulWidget {
 class _BottombarState extends State<Bottombar> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = const [
-    DashboardScreen(),
-    DocumentScreen(),
-    ReportPage(),
-    Profile(),
+  final List<Widget> _pages = [
+    const DashboardScreen(),
+    const DocumentScreen(),
+    const ReportPage(),
+    const Profile(),
   ];
 
   @override
