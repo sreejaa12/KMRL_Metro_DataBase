@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:kmrldb/data/file_upload.dart';
 import 'package:kmrldb/data/pagecheck.dart';
 import 'package:kmrldb/firebase_options.dart';
+import 'package:kmrldb/presentation/pages/screens/splashcreen.dart';
 import 'package:provider/provider.dart';
 
 
@@ -33,7 +34,7 @@ class MyApp extends StatelessWidget {
           scaffoldBackgroundColor:Colors.grey[100],
           
         ),
-        home: const AuthWrapper(),
+        home: const Splashscreen(),
       ),
     );
   }

@@ -43,6 +43,7 @@ class _DocumentTileState extends State<DocumentTile> {
                     docId: widget.docId,
                     title: widget.title,
                     url: widget.url,
+                    
                   ),
             ),
           );
