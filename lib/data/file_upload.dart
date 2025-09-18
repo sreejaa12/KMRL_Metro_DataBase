@@ -2,8 +2,10 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:kmrldb/presentation/pages/screens/documentsscreens/documentdetailsscreen.dart';
+import 'package:kmrldb/data/ai_service.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 class FileUploadProvider with ChangeNotifier {
@@ -88,6 +90,22 @@ class FileUploadProvider with ChangeNotifier {
         } catch (e) {
           debugPrint('Navigation failed: $e');
         }
+
+        // Fire-and-forget: summarize the extracted text using Gemini (or local fallback)
+        (() async {
+          try {
+            final summary = await AiService.summarizeText(extractedText ?? '');
+            // Save summary and a default designation back to the document
+            await FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .collection('documents')
+                .doc(docRef.id)
+                .update({'summary': summary, 'designation': 'Pending'});
+          } catch (e) {
+            debugPrint('AI summarization failed: $e');
+          }
+        }());
       } else {
         debugPrint('User not signed in; saved document without navigation');
       }

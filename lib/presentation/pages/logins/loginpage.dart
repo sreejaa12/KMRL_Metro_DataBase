@@ -186,12 +186,10 @@ class _LoginpageState extends State<Loginpage> {
 
                     try {
                       // 🔑 Sign in with Firebase
-                      UserCredential userCredential = await FirebaseAuth
-                          .instance
-                          .signInWithEmailAndPassword(
-                            email: email,
-                            password: password,
-                          );
+                      await FirebaseAuth.instance.signInWithEmailAndPassword(
+                        email: email,
+                        password: password,
+                      );
 
                       if (!mounted) return;
 
