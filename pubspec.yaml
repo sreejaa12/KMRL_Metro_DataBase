@@ -45,6 +45,9 @@ dependencies:
   geocoding: ^4.0.0
   geolocator: ^14.0.2
   image_picker: ^1.2.0
+  dio: ^5.9.0
+  syncfusion_flutter_pdf: ^31.1.19
+  docx_to_text: ^1.0.1
 
 dev_dependencies:
   flutter_test:

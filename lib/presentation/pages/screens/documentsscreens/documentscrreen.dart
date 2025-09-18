@@ -90,7 +90,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
                           ? const CircularProgressIndicator()
                           : ElevatedButton(
                             onPressed: () {
-                              provider.pickAndStoreFileLink();
+                              provider.pickAndProcessFile(context);
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.blue,
@@ -106,17 +106,17 @@ class _DocumentScreenState extends State<DocumentScreen> {
                               ),
                             ),
                           ),
-                      if (provider.uploadedFileURL != null) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          "Uploaded: ${provider.uploadedFileURL}",
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ],
+                      // if (provider.uploadedFileURL != null) ...[
+                      //   const SizedBox(height: 10),
+                      //   Text(
+                      //     "Uploaded: ${provider.uploadedFileURL}",
+                      //     textAlign: TextAlign.center,
+                      //     style: const TextStyle(
+                      //       fontSize: 12,
+                      //       color: Colors.black87,
+                      //     ),
+                      //   ),
+                      // ],
                     ],
                   ),
                 );
