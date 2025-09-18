@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:kmrldb/data/cloudinary_service.dart';
 import 'package:kmrldb/presentation/widgets/appbar.dart';
 
 class ReportPage extends StatefulWidget {
@@ -18,12 +19,14 @@ double? _lat;
 double? _lng;
 
   File? _image;
+  String? _uploadedUrl;
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
 
   String? selectedCategory;
   bool _isLoadingLocation = false;
+  bool _isUploadingImage = false;
 
   Future<void> _takePhoto() async {
     try {
@@ -33,7 +36,23 @@ double? _lng;
 
       setState(() {
         _image = File(pickedImage.path);
+        _uploadedUrl = null;
       });
+
+      setState(() => _isUploadingImage = true);
+      String? imageUrl = await CloudinaryService.uploadImage(_image!);
+      setState(() => _isUploadingImage = false);
+
+      if (imageUrl != null) {
+        setState(() {
+          _uploadedUrl = imageUrl;
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text("Failed to upload image"),
+          backgroundColor: Colors.red,
+        ));
+      }
 
       // Fetch location only after taking photo
       await _getCurrentLocation();
@@ -268,6 +287,29 @@ GestureDetector(
           ),
   ),
 ),
+if (_isUploadingImage)
+              const Padding(
+                padding: EdgeInsets.only(top: 8.0),
+                child: Row(
+                  children: [
+                    SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2)),
+                    SizedBox(width: 10),
+                    Text("Uploading image..."),
+                  ],
+                ),
+              ),
+            if (_uploadedUrl != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: SelectableText(
+                  "Image Link: $_uploadedUrl",
+                  style: const TextStyle(color: Colors.blue),
+                ),
+              ),
+
 
             const SizedBox(height: 16),
 

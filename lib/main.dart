@@ -1,7 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:kmrldb/data/file_upload.dart';
-import 'package:kmrldb/data/pagecheck.dart';
 import 'package:kmrldb/firebase_options.dart';
 import 'package:kmrldb/presentation/pages/screens/splashcreen.dart';
 import 'package:provider/provider.dart';
