@@ -2,7 +2,6 @@ import 'package:animated_splash_screen/animated_splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kmrldb/data/pagecheck.dart';
-import 'package:kmrldb/presentation/widgets/bottombar.dart';
 import 'package:lottie/lottie.dart';
 
 class Splashscreen extends StatelessWidget {
@@ -14,10 +13,7 @@ class Splashscreen extends StatelessWidget {
       splash: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Lottie.asset(
-            'assets/animations/metrorail.json',
-            height: 180,
-          ),
+          Lottie.asset('assets/animations/metrorail.json', height: 180),
           const SizedBox(height: 25),
           Text(
             'KMRL DocHub',
@@ -34,7 +30,7 @@ class Splashscreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height:6),
+          const SizedBox(height: 6),
           Text(
             'Powered by KMRL',
             style: GoogleFonts.ptSans(

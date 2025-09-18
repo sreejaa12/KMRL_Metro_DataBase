@@ -68,6 +68,8 @@ class DocumentDetailsScreen extends StatelessWidget {
         String exactDate =
             "${uploadedAt.year}-${uploadedAt.month.toString().padLeft(2, '0')}-${uploadedAt.day.toString().padLeft(2, '0')}";
         String timeAgo = timeago.format(uploadedAt);
+        final summary =
+            (data['summary'] as String?) ?? 'AI summary is being generated...';
 
         return Scaffold(
           backgroundColor: Colors.white,
@@ -134,7 +136,7 @@ class DocumentDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
+                     Text(
                       "Uploaded: $exactDate",
                       style: const TextStyle(
                         fontSize: 14,
@@ -143,8 +145,17 @@ class DocumentDetailsScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-
+                 const SizedBox(height: 8),
+                 
+                    Text(
+                      " ($timeAgo)",
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Color.fromARGB(255, 73, 73, 73),
+                      ),
+                    ),
                 const SizedBox(height: 16),
+// ($timeAgo)
 
                 Center(
                   child: ElevatedButton.icon(
@@ -216,7 +227,7 @@ class DocumentDetailsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const SizedBox(height: 8),
-                // AI summary (from Firestore) or fallback to passed extractedText
+                // AI summary (from Firestore)
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
@@ -227,29 +238,23 @@ class DocumentDetailsScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                    
-                      if ((data['extractedText'] as String?)?.isNotEmpty ==
-                              true ||
-                          extractedText.isNotEmpty)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                          
-                            const Text(
-                              'Extracted Text',
-                              style: TextStyle(fontWeight: FontWeight.bold,fontSize: 16,),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              (data['extractedText'] as String?)?.trim() ??
-                                  extractedText,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ],
+                      const Text(
+                        'AI Summary',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        summary,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                     
                     ],
                   ),
                 ),
