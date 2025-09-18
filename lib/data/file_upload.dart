@@ -91,19 +91,22 @@ class FileUploadProvider with ChangeNotifier {
           debugPrint('Navigation failed: $e');
         }
 
-        // Fire-and-forget: summarize the extracted text using Gemini (or local fallback)
+        // Fire-and-forget: summarize the extracted text and get a designation
         (() async {
           try {
-            final summary = await AiService.summarizeText(extractedText ?? '');
-            // Save summary and a default designation back to the document
+            final map = await AiService.summarizeAndDesignate(
+              extractedText ?? '',
+            );
+            final summary = map['summary'] ?? '';
+            final designation = map['designation'] ?? 'Pending';
             await FirebaseFirestore.instance
                 .collection('users')
                 .doc(user.uid)
                 .collection('documents')
                 .doc(docRef.id)
-                .update({'summary': summary, 'designation': 'Pending'});
+                .update({'summary': summary, 'designation': designation});
           } catch (e) {
-            debugPrint('AI summarization failed: $e');
+            debugPrint('AI summarize+designate failed: $e');
           }
         }());
       } else {
