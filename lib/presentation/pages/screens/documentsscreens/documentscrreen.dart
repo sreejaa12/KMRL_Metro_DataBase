@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:kmrldb/data/file_upload.dart';
+import 'package:kmrldb/presentation/pages/screens/documentsscreens/searchscreen.dart';
 import 'package:kmrldb/presentation/widgets/appbar.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,7 +9,7 @@ import 'package:timeago/timeago.dart' as timeago;
 import '../../../widgets/documenttile.dart';
 
 class DocumentScreen extends StatefulWidget {
-  const DocumentScreen({super.key});
+  const DocumentScreen({super.key, });
 
   @override
   State<DocumentScreen> createState() => _DocumentScreenState();
@@ -16,6 +17,25 @@ class DocumentScreen extends StatefulWidget {
 
 class _DocumentScreenState extends State<DocumentScreen> {
   final user = FirebaseAuth.instance.currentUser; 
+    String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      final q = _searchController.text.trim();
+      if (q != _searchQuery) {
+        setState(() => _searchQuery = q);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -27,9 +47,16 @@ class _DocumentScreenState extends State<DocumentScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             /// Search bar (not functional yet)
-            TextField(
+             TextField(
+              readOnly: true,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SearchDocumentsScreen()),
+                );
+              },
               decoration: InputDecoration(
-                hintText: "Search Documents",
+                hintText: "Search Documents by filename",
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: Colors.white,
@@ -106,17 +133,14 @@ class _DocumentScreenState extends State<DocumentScreen> {
                               ),
                             ),
                           ),
-                      // if (provider.uploadedFileURL != null) ...[
-                      //   const SizedBox(height: 10),
-                      //   Text(
-                      //     "Uploaded: ${provider.uploadedFileURL}",
-                      //     textAlign: TextAlign.center,
-                      //     style: const TextStyle(
-                      //       fontSize: 12,
-                      //       color: Colors.black87,
-                      //     ),
-                      //   ),
-                      // ],
+                      if (provider.isLoading)
+                        const Padding(    
+                          padding: EdgeInsets.only(top: 10),
+                          child: Text(
+                            "Uploading and processing file, please wait...",
+                            style: TextStyle(color: Colors.black54),
+                          ),
+                        ),
                     ],
                   ),
                 );
@@ -181,8 +205,25 @@ class _DocumentScreenState extends State<DocumentScreen> {
                     itemCount: docs.length,
                     itemBuilder: (context, index) {
                       final doc = docs[index];
-                      final timestamp =
-                          (doc['uploadedAt'] as Timestamp).toDate();
+                      final uploadedAtRaw = doc['uploadedAt'];
+                      DateTime timestamp;
+                      if (uploadedAtRaw == null) {
+                        timestamp = DateTime.now();
+                      } else if (uploadedAtRaw is Timestamp) {
+                        timestamp = uploadedAtRaw.toDate();
+                      } else if (uploadedAtRaw is DateTime) {
+                        timestamp = uploadedAtRaw;
+                      } else if (uploadedAtRaw is int) {
+                        timestamp = DateTime.fromMillisecondsSinceEpoch(uploadedAtRaw);
+                      } else if (uploadedAtRaw is String) {
+                        try {
+                          timestamp = DateTime.parse(uploadedAtRaw);
+                        } catch (_) {
+                          timestamp = DateTime.now();
+                        }
+                      } else {
+                        timestamp = DateTime.now();
+                      }
                       final timeAgo = timeago.format(timestamp);
 
                       return DocumentTile(

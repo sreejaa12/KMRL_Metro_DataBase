@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:kmrldb/presentation/pages/logins/loginpage.dart';
 import 'package:kmrldb/presentation/widgets/bottombar.dart';
-
 class AuthWrapper extends StatelessWidget {
   const AuthWrapper({super.key});
 

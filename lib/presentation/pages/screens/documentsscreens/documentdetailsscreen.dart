@@ -8,27 +8,35 @@ class DocumentDetailsScreen extends StatelessWidget {
   final String docId;
   final String title;
   final String url;
+  final String extractedText;
+  // new field to hold extracted text
 
   const DocumentDetailsScreen({
     super.key,
     required this.docId,
     required this.title,
     required this.url,
+    this.extractedText = "", // default to empty string if not provided
   });
 
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
 
-    final Future<DocumentSnapshot> docFuture = (user != null)
-        ? FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .collection('documents')
-            .doc(docId)
-            .get()
-        // fallback to global collection if user not available / document stored globally
-        : FirebaseFirestore.instance.collection('documents').doc(docId).get();
+    final Future<DocumentSnapshot>
+    docFuture =
+        (user != null)
+            ? FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .collection('documents')
+                .doc(docId)
+                .get()
+            // fallback to global collection if user not available / document stored globally
+            : FirebaseFirestore.instance
+                .collection('documents')
+                .doc(docId)
+                .get();
 
     return FutureBuilder<DocumentSnapshot>(
       future: docFuture,
@@ -118,14 +126,20 @@ class DocumentDetailsScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text("ID: $docId ",
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.bold)),
+                    Text(
+                      "ID: $docId ",
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       "Uploaded: $exactDate",
                       style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.bold),
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -144,7 +158,10 @@ class DocumentDetailsScreen extends StatelessWidget {
                     onPressed: () async {
                       final uri = Uri.parse(url);
                       if (await canLaunchUrl(uri)) {
-                        await launchUrl(uri, mode: LaunchMode.externalApplication);
+                        await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        );
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -188,14 +205,53 @@ class DocumentDetailsScreen extends StatelessWidget {
                         color: Colors.yellow.shade100,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Text("Pending"),
+                      child: Text(
+                        (data['designation'] as String?)?.isNotEmpty == true
+                            ? (data['designation'] as String)
+                            : 'Pending',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  "The report outlines critical path items for Project Phoenix, emphasizing a strict deadline for regulatory compliance. Key actions include immediate review by the legal team and budget approval from finance.",
-                  style: TextStyle(fontSize: 14, color: Colors.black87),
+                const SizedBox(height: 8),
+                // AI summary (from Firestore) or fallback to passed extractedText
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color.fromARGB(255, 96, 184, 204),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                    
+                      if ((data['extractedText'] as String?)?.isNotEmpty ==
+                              true ||
+                          extractedText.isNotEmpty)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                          
+                            const Text(
+                              'Extracted Text',
+                              style: TextStyle(fontWeight: FontWeight.bold,fontSize: 16,),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              (data['extractedText'] as String?)?.trim() ??
+                                  extractedText,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 8),
                 const Text(
