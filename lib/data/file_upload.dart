@@ -2,8 +2,8 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:kmrldb/data/cloudinary_service.dart';
 import 'package:kmrldb/presentation/pages/screens/documentsscreens/documentdetailsscreen.dart';
 import 'package:kmrldb/data/ai_service.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
@@ -12,12 +12,13 @@ class FileUploadProvider with ChangeNotifier {
   bool isLoading = false;
   String? uploadedFileURL;
   String? extractedText;
+  String? cloudinaryUrl;
 
   Future<void> pickAndProcessFile(BuildContext context) async {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'doc', 'docx'],
+        allowedExtensions: ['pdf', 'doc', 'docx'], // allow all three
       );
 
       if (result == null) return;
@@ -29,7 +30,18 @@ class FileUploadProvider with ChangeNotifier {
       final filePath = result.files.single.path;
       final fileBytes = result.files.single.bytes;
 
-      uploadedFileURL = fileName;
+      if (filePath != null) {
+  cloudinaryUrl = await CloudinaryService.uploadImage(File(filePath));
+}
+
+if (cloudinaryUrl == null) {
+  debugPrint("Cloudinary upload failed");
+  isLoading = false;
+  notifyListeners();
+  return;
+}
+
+uploadedFileURL = cloudinaryUrl;
 
       // Extract text
       String text = '';
