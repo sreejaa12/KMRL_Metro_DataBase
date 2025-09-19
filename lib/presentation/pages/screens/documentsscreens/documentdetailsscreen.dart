@@ -16,30 +16,28 @@ class DocumentDetailsScreen extends StatelessWidget {
     required this.docId,
     required this.title,
     required this.url,
-    this.extractedText = "", // default to empty string if not provided
+    this.extractedText = "",
   });
 
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
 
-    final Future<DocumentSnapshot>
-    docFuture =
+    final Stream<DocumentSnapshot> docStream =
         (user != null)
             ? FirebaseFirestore.instance
                 .collection('users')
                 .doc(user.uid)
                 .collection('documents')
                 .doc(docId)
-                .get()
-            // fallback to global collection if user not available / document stored globally
+                .snapshots()
             : FirebaseFirestore.instance
                 .collection('documents')
                 .doc(docId)
-                .get();
+                .snapshots();
 
-    return FutureBuilder<DocumentSnapshot>(
-      future: docFuture,
+    return StreamBuilder<DocumentSnapshot>(
+      stream: docStream,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -70,6 +68,12 @@ class DocumentDetailsScreen extends StatelessWidget {
         String timeAgo = timeago.format(uploadedAt);
         final summary =
             (data['summary'] as String?) ?? 'AI summary is being generated...';
+        final designationRaw = (data['designation'] as String?) ?? '';
+        final designation =
+            designationRaw.isNotEmpty &&
+                    designationRaw.toLowerCase() != 'pending'
+                ? designationRaw
+                : '';
 
         return Scaffold(
           backgroundColor: Colors.white,
@@ -104,9 +108,23 @@ class DocumentDetailsScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Text(
-                      "Send to: Operations Department",
-                      style: TextStyle(fontSize: 14, color: Colors.grey),
+                    Row(
+                      children: [
+                        Text(
+                          "Send to: ${designation.isNotEmpty ? designation : 'pending.....'}",
+                          style: const TextStyle(
+                            fontSize: 18,
+                            color: Color.fromARGB(255, 37, 37, 37),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        if (designation.isEmpty)
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                      ],
                     ),
                     const SizedBox(width: 30),
                     Container(
@@ -136,7 +154,7 @@ class DocumentDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                     Text(
+                    Text(
                       "Uploaded: $exactDate",
                       style: const TextStyle(
                         fontSize: 14,
@@ -145,18 +163,18 @@ class DocumentDetailsScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                 const SizedBox(height: 8),
-                 
-                    Text(
-                      " ($timeAgo)",
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Color.fromARGB(255, 73, 73, 73),
-                      ),
-                    ),
-                const SizedBox(height: 16),
-// ($timeAgo)
+                const SizedBox(height: 8),
 
+                Text(
+                  " ($timeAgo)",
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color.fromARGB(255, 73, 73, 73),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // ($timeAgo)
                 Center(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
@@ -254,7 +272,6 @@ class DocumentDetailsScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 12),
-                     
                     ],
                   ),
                 ),

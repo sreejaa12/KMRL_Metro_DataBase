@@ -179,23 +179,7 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
                 ),
                 const SizedBox(height: 16),
                 if (extracted.isNotEmpty) ...[
-                  const Text(
-                    'Extracted Text',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color.fromARGB(255, 38, 210, 204),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      extracted,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ),
+                  
                   const SizedBox(height: 16),
                 ],
                 const SizedBox(height: 20),
