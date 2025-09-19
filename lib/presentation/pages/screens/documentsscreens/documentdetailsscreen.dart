@@ -126,10 +126,10 @@ class DocumentDetailsScreen extends StatelessWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(width: 30),
+                    const SizedBox(width:15),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
+                        horizontal:1,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(

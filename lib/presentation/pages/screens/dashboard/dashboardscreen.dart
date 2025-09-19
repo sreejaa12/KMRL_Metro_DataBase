@@ -70,7 +70,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Stats row
+              // Stats row (hardcoded for now)
               Row(
                 children: [
                   _buildStatCard(
@@ -127,7 +127,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    "View All",
+                    "Tap to View",
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.blue,
@@ -139,56 +139,85 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 12),
 
               // Firestore documents list
-              StreamBuilder<QuerySnapshot>(
-                stream: FirebaseFirestore.instance
-                    .collection("users")
-                    .doc(uid)
-                    .collection("documents")
-                    .orderBy("uploadedAt", descending: true)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
+              StreamBuilder<DocumentSnapshot>(
+                stream: FirebaseFirestore.instance.collection('users').doc(uid).snapshots(),
+                builder: (context, profileSnap) {
+                  if (profileSnap.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
                   }
-                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                    return const Text("No documents found");
+                  if (!profileSnap.hasData || !profileSnap.data!.exists) {
+                    return const Text('No profile found');
                   }
 
-                  final docs = snapshot.data!.docs;
+                  final profile = profileSnap.data!.data() as Map<String, dynamic>;
+                  final myDesignation = (profile['designation'] as String?)?.trim() ?? '';
 
-                  return Column(
-                    children: docs.map((doc) {
-                      final data = doc.data() as Map<String, dynamic>;
-                      final title = data["filename"] ?? "Untitled";
-                      final summary = data["summary"] ?? "No summary yet...";
-                      final role = data["role"] ?? "Unassigned";
+                  final Stream<QuerySnapshot> docsStream = (myDesignation.isNotEmpty && myDesignation.toLowerCase() != 'pending')
+                      ? FirebaseFirestore.instance
+                          .collectionGroup('documents')
+                          .where('designation', isEqualTo: myDesignation)
+                          .orderBy('uploadedAt', descending: true)
+                          .snapshots()
+                      : FirebaseFirestore.instance
+                          .collection('users')
+                          .doc(uid)
+                          .collection('documents')
+                          .orderBy('uploadedAt', descending: true)
+                          .snapshots();
 
-                      return GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ReviewerDocumentscreen(
-                                title: title,
-                              aitext: summary,
-                                url: data["url"],
-                                uid: uid,
-                                docId: doc.id,
-                              ),
+                  return StreamBuilder<QuerySnapshot>(
+                    stream: docsStream,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                        return const Text("No documents found");
+                      }
+
+                      final docs = snapshot.data!.docs;
+
+                      return Column(
+                        children: docs.map((doc) {
+                          final data = doc.data() as Map<String, dynamic>;
+                          final title = data["filename"] ?? "Untitled";
+                          final summary = data["summary"] ?? "No summary yet...";
+                          final role = data["designation"] ?? data["role"] ?? "Unassigned";
+
+                          String uploaderUid = uid;
+                          try {
+                            final parent = doc.reference.parent.parent;
+                            if (parent != null) uploaderUid = parent.id;
+                          } catch (_) {}
+
+                          return GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ReviewerDocumentscreen(
+                                    title: title,
+                                    aitext: summary,
+                                    url: data["url"],
+                                    uid: uploaderUid,
+                                    docId: doc.id,
+                                  ),
+                                ),
+                              );
+                            },
+                            child: _buildDocumentCard(
+                              title,
+                              summary.length > 40
+                                  ? "${summary.substring(0, 40)}..."
+                                  : summary,
+                              role,
+                              Colors.blue[100]!,
+                              Colors.blue,
                             ),
                           );
-                        },
-                        child: _buildDocumentCard(
-                          title,
-                          summary.length > 40
-                              ? "${summary.substring(0, 40)}..."
-                              : summary,
-                          role,
-                          Colors.blue[100]!,
-                          Colors.blue,
-                        ),
+                        }).toList(),
                       );
-                    }).toList(),
+                    },
                   );
                 },
               ),
@@ -307,4 +336,3 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 }
-
