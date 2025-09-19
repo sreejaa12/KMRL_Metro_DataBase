@@ -182,7 +182,8 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
                   
                   const SizedBox(height: 16),
                 ],
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
+                
 
                 /// Actions
                 const Text(
