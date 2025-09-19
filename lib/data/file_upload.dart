@@ -12,13 +12,12 @@ class FileUploadProvider with ChangeNotifier {
   bool isLoading = false;
   String? uploadedFileURL;
   String? extractedText;
-  String? cloudinaryUrl;
 
   Future<void> pickAndProcessFile(BuildContext context) async {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'doc', 'docx'], // allow all three
+        allowedExtensions: ['pdf', 'doc', 'docx'],
       );
 
       if (result == null) return;
@@ -30,18 +29,19 @@ class FileUploadProvider with ChangeNotifier {
       final filePath = result.files.single.path;
       final fileBytes = result.files.single.bytes;
 
-if (filePath != null) {
-  uploadedFileURL = await CloudinaryService.uploadImage(File(filePath));
-}
+      // 1️⃣ Upload to Cloudinary
+      if (filePath != null) {
+        uploadedFileURL = await CloudinaryService.uploadImage(File(filePath));
+      }
 
-if (uploadedFileURL == null) {
-  debugPrint("Cloudinary upload failed");
-  isLoading = false;
-  notifyListeners();
-  return;
-}
+      if (uploadedFileURL == null) {
+        debugPrint("Cloudinary upload failed");
+        isLoading = false;
+        notifyListeners();
+        return;
+      }
 
-      // Extract text
+      // 2️⃣ Extract text (PDF only for now)
       String text = '';
       if (fileName.toLowerCase().endsWith('.pdf')) {
         try {
@@ -59,49 +59,48 @@ if (uploadedFileURL == null) {
           text = 'Failed to extract text from PDF: $e';
         }
       } else if (fileName.toLowerCase().endsWith('.docx')) {
-        try {
-          // TODO: implement DOCX extraction if you add a package
-        } catch (e) {
-          text = 'Failed to extract text from DOCX: $e';
-        }
+        text = 'DOCX extraction not implemented yet';
       }
 
       extractedText = text;
 
-      // Store file info in Firestore
+      // 3️⃣ Store initial file info in Firestore (uploader only)
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
-        final docRef = await FirebaseFirestore.instance
+        final firestore = FirebaseFirestore.instance;
+
+        final docRef = await firestore
             .collection('users')
             .doc(user.uid)
             .collection('documents')
             .add({
-              'filename': fileName,
-              'url': uploadedFileURL,
-              'uploadedAt': FieldValue.serverTimestamp(),
-              'uploadedBy': user.uid,
-              'extractedText': extractedText ?? '',
-            });
+          'filename': fileName,
+          'url': uploadedFileURL,
+          'uploadedAt': FieldValue.serverTimestamp(),
+          'uploadedBy': user.uid,
+          'extractedText': extractedText ?? '',
+          'summary': '',
+          'designation': 'Pending',
+        });
 
-        // Navigate to DocumentDetailsScreen with real docId and extracted text
+        // Navigate to details page (optional)
         try {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder:
-                  (_) => DocumentDetailsScreen(
-                    docId: docRef.id,
-                    title: uploadedFileURL ?? 'No Title',
-                    url: uploadedFileURL ?? '',
-                    extractedText: extractedText ?? '',
-                  ),
+              builder: (_) => DocumentDetailsScreen(
+                docId: docRef.id,
+                title: fileName,
+                url: uploadedFileURL ?? '',
+                extractedText: extractedText ?? '',
+              ),
             ),
           );
         } catch (e) {
           debugPrint('Navigation failed: $e');
         }
 
-        // Fire-and-forget: summarize the extracted text and get a designation
+        // 4️⃣ Fire-and-forget → Call AI for summary + designation
         (() async {
           try {
             final map = await AiService.summarizeAndDesignate(
@@ -109,12 +108,39 @@ if (uploadedFileURL == null) {
             );
             final summary = map['summary'] ?? '';
             final designation = map['designation'] ?? 'Pending';
-            await FirebaseFirestore.instance
+
+            final docData = {
+              'filename': fileName,
+              'url': uploadedFileURL,
+              'uploadedAt': FieldValue.serverTimestamp(),
+              'uploadedBy': user.uid,
+              'extractedText': extractedText ?? '',
+              'summary': summary,
+              'designation': designation,
+            };
+
+            // Update uploader’s document
+            await firestore
                 .collection('users')
                 .doc(user.uid)
                 .collection('documents')
                 .doc(docRef.id)
-                .update({'summary': summary, 'designation': designation});
+                .set(docData);
+
+            // 5️⃣ Distribute doc to all receivers with same designation
+            final receivers = await firestore
+                .collection('users')
+                .where('designation', isEqualTo: designation)
+                .get();
+
+            for (var receiver in receivers.docs) {
+              await firestore
+                  .collection('users')
+                  .doc(receiver.id)
+                  .collection('documents')
+                  .doc(docRef.id)
+                  .set(docData);
+            }
           } catch (e) {
             debugPrint('AI summarize+designate failed: $e');
           }
@@ -132,5 +158,3 @@ if (uploadedFileURL == null) {
     }
   }
 }
-
-/// Page to preview extracted text
