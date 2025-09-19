@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:kmrldb/data/cloudinary_service.dart';
 import 'package:kmrldb/presentation/pages/screens/documentsscreens/documentdetailsscreen.dart';
 import 'package:kmrldb/data/ai_service.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
@@ -29,7 +30,16 @@ class FileUploadProvider with ChangeNotifier {
       final filePath = result.files.single.path;
       final fileBytes = result.files.single.bytes;
 
-      uploadedFileURL = fileName;
+if (filePath != null) {
+  uploadedFileURL = await CloudinaryService.uploadImage(File(filePath));
+}
+
+if (uploadedFileURL == null) {
+  debugPrint("Cloudinary upload failed");
+  isLoading = false;
+  notifyListeners();
+  return;
+}
 
       // Extract text
       String text = '';
