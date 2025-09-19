@@ -13,23 +13,9 @@ class CloudinaryService {
       var request = http.MultipartRequest("POST", url)
         ..fields["upload_preset"] = uploadPreset
         ..files.add(await http.MultipartFile.fromPath("file", file.path));
-      var request = http.MultipartRequest("POST", url)
-        ..fields["upload_preset"] = uploadPreset
-        ..files.add(await http.MultipartFile.fromPath("file", file.path));
 
       var response = await request.send();
-      var response = await request.send();
 
-      if (response.statusCode == 200) {
-        final resString = await response.stream.bytesToString();
-        final data = jsonDecode(resString);
-        return data["secure_url"]; // ✅ Public Cloudinary URL
-      } else {
-        print("❌ Cloudinary upload failed: ${response.statusCode}");
-        return null;
-      }
-    } catch (e) {
-      print("❌ Error uploading file: $e");
       if (response.statusCode == 200) {
         final resString = await response.stream.bytesToString();
         final data = jsonDecode(resString);
