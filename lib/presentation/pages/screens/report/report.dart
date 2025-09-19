@@ -287,28 +287,7 @@ GestureDetector(
           ),
   ),
 ),
-if (_isUploadingImage)
-              const Padding(
-                padding: EdgeInsets.only(top: 8.0),
-                child: Row(
-                  children: [
-                    SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2)),
-                    SizedBox(width: 10),
-                    Text("Uploading image..."),
-                  ],
-                ),
-              ),
-            if (_uploadedUrl != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: SelectableText(
-                  "Image Link: $_uploadedUrl",
-                  style: const TextStyle(color: Colors.blue),
-                ),
-              ),
+
 
 
             const SizedBox(height: 16),

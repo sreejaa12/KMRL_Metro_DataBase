@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:kmrldb/data/cloudinary_service.dart';
 import 'package:kmrldb/presentation/pages/screens/documentsscreens/documentdetailsscreen.dart';
@@ -13,12 +12,13 @@ class FileUploadProvider with ChangeNotifier {
   bool isLoading = false;
   String? uploadedFileURL;
   String? extractedText;
+  String? cloudinaryUrl;
 
   Future<void> pickAndProcessFile(BuildContext context) async {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'doc', 'docx'],
+        allowedExtensions: ['pdf', 'doc', 'docx'], // allow all three
       );
 
       if (result == null) return;
