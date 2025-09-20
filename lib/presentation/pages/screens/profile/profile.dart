@@ -54,7 +54,9 @@ class _ProfileState extends State<Profile> {
                       child: Text(
                         name.isNotEmpty ? name[0] : '?',
                         style: const TextStyle(
-                            fontSize: 40, fontWeight: FontWeight.bold),
+                          fontSize: 40,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     Positioned(
@@ -66,8 +68,11 @@ class _ProfileState extends State<Profile> {
                           color: Colors.blue,
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.camera_alt,
-                              color: Colors.white, size: 20),
+                          icon: const Icon(
+                            Icons.camera_alt,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                           onPressed: () {
                             // TODO: Add image picker logic
                           },
@@ -80,13 +85,17 @@ class _ProfileState extends State<Profile> {
                 Text(
                   department,
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   designation,
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 10),
 
@@ -104,14 +113,87 @@ class _ProfileState extends State<Profile> {
                   child: const Text(
                     'Edit',
                     style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700),
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const Divider(),
 
-                // Settings, Share, Feedback, About Us, Logout (same as before)
+                GestureDetector(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: const Text("Link Accounts"),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ListTile(
+                                leading: const Icon(
+                                  Icons.email,
+                                  color: Colors.blue,
+                                ),
+                                title: const Text("Gmail"),
+                                trailing: const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 15,
+                                ),
+                                onTap: () {
+                                  Navigator.pop(context); // close dialog
+                                  // TODO: Implement Gmail OAuth linking
+                                  print("Gmail linking tapped");
+                                },
+                              ),
+                              ListTile(
+                                leading: const Icon(
+                                  Icons.storage,
+                                  color: Colors.blue,
+                                ),
+                                title: const Text("SharePoint"),
+                                trailing: const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 15,
+                                ),
+                                onTap: () {
+                                  Navigator.pop(context); // close dialog
+                                  // TODO: Implement SharePoint linking
+                                  print("SharePoint linking tapped");
+                                },
+                              ),
+                              ListTile(
+                                leading: const Icon(
+                                  Icons.chat,
+                                  color: Colors.blue,
+                                ),
+                                title: const Text("WhatsApp"),
+                                trailing: const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 15,
+                                ),
+                                onTap: () {
+                                  Navigator.pop(context); // close dialog
+                                  // TODO: Implement WhatsApp linking
+                                  print("WhatsApp linking tapped");
+                                },
+                              ),
+                            ],
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text("Cancel"),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                  child: buildOptionRow(Icons.link, "Link Accounts"),
+                ),
+
                 buildOptionRow(Icons.share, "Share"),
                 buildOptionRow(Icons.feedback, "Feedback"),
                 buildOptionRow(Icons.info, "About Us"),
@@ -119,28 +201,30 @@ class _ProfileState extends State<Profile> {
                 GestureDetector(
                   onTap: () {
                     showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return AlertDialog(
-                            title:
-                                const Text('Are you sure want to Logout ?'),
-                            actions: [
-                              TextButton(
-                                onPressed: () =>
-                                    Navigator.pop(context, 'No'),
-                                child: const Text('No'),
-                              ),
-                              TextButton(
-                                onPressed: () => Navigator.pushAndRemoveUntil(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: const Text('Are you sure want to Logout ?'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, 'No'),
+                              child: const Text('No'),
+                            ),
+                            TextButton(
+                              onPressed:
+                                  () => Navigator.pushAndRemoveUntil(
                                     context,
                                     MaterialPageRoute(
-                                        builder: (context) => Loginpage()),
-                                    (route) => false),
-                                child: const Text('Yes'),
-                              ),
-                            ],
-                          );
-                        });
+                                      builder: (context) => Loginpage(),
+                                    ),
+                                    (route) => false,
+                                  ),
+                              child: const Text('Yes'),
+                            ),
+                          ],
+                        );
+                      },
+                    );
                   },
                   child: const Row(
                     children: [
@@ -156,9 +240,10 @@ class _ProfileState extends State<Profile> {
                         child: Text(
                           'Logout',
                           style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.red),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.red,
+                          ),
                         ),
                       ),
                     ],
@@ -177,16 +262,12 @@ class _ProfileState extends State<Profile> {
       onTap: () {},
       child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(14.0),
-            child: Icon(icon),
-          ),
+          Padding(padding: const EdgeInsets.all(14.0), child: Icon(icon)),
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Text(
               title,
-              style: const TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
           ),
         ],
