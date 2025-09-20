@@ -154,7 +154,7 @@ class _LoginpageState extends State<Loginpage> {
                       'Forgot Password?',
                       style: TextStyle(
                         fontSize: 16,
-                        color: Colors.blueAccent,
+                        color: const Color.fromARGB(255, 53, 122, 241),
                         fontWeight: FontWeight.bold,
                       ),
                     ),
