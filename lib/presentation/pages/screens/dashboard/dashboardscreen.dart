@@ -1,6 +1,8 @@
+// ...existing code...
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:kmrldb/presentation/pages/screens/dashboard/directivesscreen.dart';
 import 'package:kmrldb/presentation/pages/screens/dashboard/reveiverdocuments_screen.dart';
 import 'package:kmrldb/presentation/widgets/appbar.dart';
@@ -14,6 +16,8 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final String uid = FirebaseAuth.instance.currentUser!.uid;
+  final ValueNotifier<int> _awaitingReviewCount = ValueNotifier<int>(0);
+  final ValueNotifier<int> _approvedCount = ValueNotifier<int>(0);
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +31,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 20),
-
-              // Welcome Card
+              // Welcome card & stats
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -42,50 +45,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          "Welcome, Employee",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        const Text("Welcome, Employee",
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 4),
-                        Text(
-                          "Your Document Hub Dashboard",
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[600],
-                          ),
-                        ),
+                        Text("Your Document Hub Dashboard",
+                            style: TextStyle(fontSize: 14, color: Colors.grey[600])),
                       ],
                     ),
                     const CircleAvatar(
                       radius: 24,
-                      backgroundImage: AssetImage(
-                        "assets/images/kochimetro.jpg",
-                      ),
+                      backgroundImage: AssetImage("assets/images/kochimetro.jpg"),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 20),
 
-              // Stats row (hardcoded for now)
+              // Stats row
               Row(
                 children: [
-                  _buildStatCard(
-                    "Awaiting Review",
-                    "5",
-                    Icons.hourglass_bottom,
-                    Colors.red,
-                    Colors.red[100]!,
+                  ValueListenableBuilder<int>(
+                    valueListenable: _awaitingReviewCount,
+                    builder: (context, value, child) {
+                      return _buildStatCard(
+                        "Awaiting Review",
+                        value.toString(),
+                        Icons.hourglass_bottom,
+                        Colors.red,
+                        Colors.red[100]!,
+                      );
+                    },
                   ),
-                  _buildStatCard(
-                    "Approved",
-                    "23",
-                    Icons.check_circle,
-                    Colors.green,
-                    Colors.green[100]!,
+                  const SizedBox(width: 12),
+                  ValueListenableBuilder<int>(
+                    valueListenable: _approvedCount,
+                    builder: (context, value, child) {
+                      return _buildStatCard(
+                        "Approved",
+                        value.toString(),
+                        Icons.check_circle,
+                        Colors.green,
+                        Colors.green[100]!,
+                      );
+                    },
                   ),
                 ],
               ),
@@ -94,10 +96,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (ctx) => const Directivesscreen()),
-                      );
+                      Navigator.push(context,
+                          MaterialPageRoute(builder: (ctx) => const Directivesscreen()));
                     },
                     child: _buildStatCard(
                       "New Directives",
@@ -107,6 +107,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Colors.blue[100]!,
                     ),
                   ),
+                  const SizedBox(width: 12),
                   _buildStatCard(
                     "Action Required",
                     "8",
@@ -118,22 +119,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Priority Documents header
+              // Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
-                  Text(
-                    "Received Documents",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    "Tap to View",
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.blue,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  Text("Received Documents",
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text("Tap to View",
+                      style: TextStyle(fontSize: 14, color: Colors.blue, fontWeight: FontWeight.bold)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -152,7 +145,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   final profile = profileSnap.data!.data() as Map<String, dynamic>;
                   final myDesignation = (profile['designation'] as String?)?.trim() ?? '';
 
-                  final Stream<QuerySnapshot> docsStream = (myDesignation.isNotEmpty && myDesignation.toLowerCase() != 'pending')
+                  final Stream<QuerySnapshot> docsStream = (myDesignation.isNotEmpty &&
+                          myDesignation.toLowerCase() != 'pending')
                       ? FirebaseFirestore.instance
                           .collectionGroup('documents')
                           .where('designation', isEqualTo: myDesignation)
@@ -171,14 +165,72 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(child: CircularProgressIndicator());
                       }
+
                       if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                        SchedulerBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) {
+                            _awaitingReviewCount.value = 0;
+                            _approvedCount.value = 0;
+                          }
+                        });
                         return const Text("No documents found");
                       }
 
                       final docs = snapshot.data!.docs;
 
+                      // Deduplicate: key by sourceDocId if present, else url, else filename+uploadedBy
+                      final Map<String, QueryDocumentSnapshot> unique = {};
+                      for (final d in docs) {
+                        final data = d.data() as Map<String, dynamic>;
+                        final String key = (data['sourceDocId'] as String?)
+                                ?? (data['url'] as String?)
+                                ?? ('${(data['filename'] ?? '')}_${(data['uploadedBy'] ?? data['senderUid'] ?? '')}');
+                        if (!unique.containsKey(key)) {
+                          unique[key] = d;
+                        } else {
+                          final existing = unique[key]!;
+                          final existingData = existing.data() as Map<String, dynamic>;
+                          final Timestamp? existingTs = (existingData['uploadedAt'] as Timestamp?);
+                          final Timestamp? newTs = (data['uploadedAt'] as Timestamp?);
+                          final int existingMillis = existingTs?.millisecondsSinceEpoch ?? 0;
+                          final int newMillis = newTs?.millisecondsSinceEpoch ?? 0;
+                          if (newMillis > existingMillis) unique[key] = d;
+                        }
+                      }
+
+                      final dedupedList = unique.values.toList();
+
+                      // sort by uploadedAt desc
+                      dedupedList.sort((a, b) {
+                        final aData = a.data() as Map<String, dynamic>;
+                        final bData = b.data() as Map<String, dynamic>;
+                        final aTs = (aData['uploadedAt'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
+                        final bTs = (bData['uploadedAt'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
+                        return bTs.compareTo(aTs);
+                      });
+
+                      // compute counts
+                      int approvedCount = 0;
+                      int awaitingCount = 0;
+                      for (final d in dedupedList) {
+                        final data = d.data() as Map<String, dynamic>;
+                        final bool isApproved = (data['approved'] == true) || (data['status'] == 'approved');
+                        if (isApproved) {
+                          approvedCount++;
+                        } else {
+                          awaitingCount++;
+                        }
+                      }
+
+                      SchedulerBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) {
+                          _awaitingReviewCount.value = awaitingCount;
+                          _approvedCount.value = approvedCount;
+                        }
+                      });
+
                       return Column(
-                        children: docs.map((doc) {
+                        children: dedupedList.map((doc) {
                           final data = doc.data() as Map<String, dynamic>;
                           final title = data["filename"] ?? "Untitled";
                           final summary = data["summary"] ?? "No summary yet...";
@@ -198,7 +250,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   builder: (_) => ReviewerDocumentscreen(
                                     title: title,
                                     aitext: summary,
-                                    url: data["url"],
+                                    url: data["url"] ?? '',
                                     uid: uploaderUid,
                                     docId: doc.id,
                                   ),
@@ -207,9 +259,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             },
                             child: _buildDocumentCard(
                               title,
-                              summary.length > 40
-                                  ? "${summary.substring(0, 40)}..."
-                                  : summary,
+                              summary.length > 40 ? "${summary.substring(0, 40)}..." : summary,
                               role,
                               Colors.blue[100]!,
                               Colors.blue,
@@ -301,16 +351,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(subtitle, style: TextStyle(fontSize: 12, color: Colors.grey[600]), overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
@@ -320,14 +363,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               color: priorityColor.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(
-              priority,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: priorityColor,
-              ),
-            ),
+            child: Text(priority, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: priorityColor)),
           ),
           const SizedBox(width: 8),
           const Icon(Icons.chevron_right, color: Colors.grey),
@@ -336,3 +372,4 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 }
+// ...existing code...

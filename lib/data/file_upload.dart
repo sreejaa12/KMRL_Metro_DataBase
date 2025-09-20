@@ -134,11 +134,18 @@ class FileUploadProvider with ChangeNotifier {
                 .get();
 
             for (var receiver in receivers.docs) {
+              // Create a unique document ID for each recipient
+              final receiverDocId = firestore
+                  .collection('users')
+                  .doc(receiver.id)
+                  .collection('documents')
+                  .doc();
+
               await firestore
                   .collection('users')
                   .doc(receiver.id)
                   .collection('documents')
-                  .doc(docRef.id)
+                  .doc(receiverDocId.id)
                   .set(docData);
             }
           } catch (e) {
