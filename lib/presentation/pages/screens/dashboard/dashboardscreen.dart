@@ -76,7 +76,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       );
                     },
                   ),
-                  const SizedBox(width: 12),
+                  
                   ValueListenableBuilder<int>(
                     valueListenable: _approvedCount,
                     builder: (context, value, child) {
@@ -107,7 +107,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Colors.blue[100]!,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  
                   _buildStatCard(
                     "Action Required",
                     "8",
@@ -291,7 +291,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Card(
         color: Colors.white,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal:5),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
