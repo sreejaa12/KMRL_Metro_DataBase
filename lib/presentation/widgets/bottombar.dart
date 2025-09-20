@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kmrldb/presentation/pages/screens/dashboard/dashboardscreen.dart';
 import 'package:kmrldb/presentation/pages/screens/documentsscreens/documentscrreen.dart';
+import 'package:kmrldb/presentation/pages/screens/messages/chatscreen.dart';
 import 'package:kmrldb/presentation/pages/screens/profile/profile.dart';
 import 'package:kmrldb/presentation/pages/screens/report/report.dart';
 
@@ -18,7 +19,9 @@ class _BottombarState extends State<Bottombar> {
     const DashboardScreen(),
     const DocumentScreen(),
     const ReportPage(),
+    const ChatScreen(),
     const Profile(),
+    
   ];
 
   @override
@@ -53,9 +56,14 @@ class _BottombarState extends State<Bottombar> {
             label: 'Report',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.mail_outline),
+            label: 'Chat',
+          ),
+          BottomNavigationBarItem(
             icon: Icon(Icons.account_circle_outlined),
             label: 'Profile',
           ),
+          
         ],
       ),
     );
