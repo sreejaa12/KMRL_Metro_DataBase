@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:kmrldb/data/file_upload.dart';
 import 'package:kmrldb/firebase_options.dart';
 import 'package:kmrldb/presentation/pages/screens/splashcreen.dart';
-import 'package:kmrldb/services/notification_services.dart';
 import 'package:provider/provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await FirebaseMsg().initFCM();
+
   runApp(const MyApp());
 }
 
@@ -22,7 +21,7 @@ class MyApp extends StatelessWidget {
       providers: [ChangeNotifierProvider(create: (_) => FileUploadProvider())],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'KMRL Connect',
+        title: 'KMRL DocHub',
 
         theme: ThemeData(
           primarySwatch: Colors.blue,
