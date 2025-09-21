@@ -1,7 +1,10 @@
 plugins {
-    // The FlutterFire plugin should be applied before the Flutter Gradle Plugin.
+    id("com.android.application")
+    // START: FlutterFire Configuration
     id("com.google.gms.google-services")
-    // The Flutter Gradle Plugin applies the Android Application and Kotlin plugins.
+    // END: FlutterFire Configuration
+    id("kotlin-android")
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -15,13 +18,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    // The Flutter plugin automatically configures the Kotlin JVM target.
-    // kotlinOptions {
-    //     jvmTarget = JavaVersion.VERSION_11.toString()
-    // }
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_11.toString()
+    }
 
     defaultConfig {
+        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.example.kmrldb"
+        // You can update the following values to match your application needs.
+        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -30,6 +35,8 @@ android {
 
     buildTypes {
         release {
+            // TODO: Add your own signing config for the release build.
+            // Signing with the debug keys for now, so flutter run --release works.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -37,9 +44,4 @@ android {
 
 flutter {
     source = "../.."
-}
-
-// This is not strictly necessary for this fix but is good practice to add.
-dependencies {
-    // Add any specific Android dependencies here.
 }
