@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:kmrldb/presentation/widgets/appbar.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:kmrldb/data/services/apploger.dart'; // 1. Import NotificationService
+import 'package:firebase_auth/firebase_auth.dart'; // Required for user info
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -9,6 +12,9 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
+  // Controller for the text input field
+  final TextEditingController _messageController = TextEditingController();
+
   final Map<String, List<String>> departmentDesignations = {
     "Operations Department": [
       "Station Controller / Station Master",
@@ -93,6 +99,66 @@ class _ChatScreenState extends State<ChatScreen> {
   String? selectedDesignation;
 
   @override
+  void dispose() {
+    // Dispose the controller when the widget is removed from the widget tree
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  // --- NEW FUNCTION TO SEND MESSAGE ---
+  void _sendMessage() async {
+    final messageText = _messageController.text.trim();
+
+    // 1. Validate input: Check if there's a message and a recipient
+    if (messageText.isEmpty) {
+      return; // Don't send empty messages
+    }
+    if (selectedDepartment == null || selectedDesignation == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a department and designation first.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // Get current user info (you should have a proper user model)
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) return; // Not logged in
+
+    // 2. Send data to Firestore
+    try {
+      await FirebaseFirestore.instance
+          .collection('group_chats')
+          .doc(selectedDepartment)
+          .collection(selectedDesignation!)
+          .add({
+            'text': messageText,
+            'timestamp': FieldValue.serverTimestamp(),
+            'senderId': currentUser.uid,
+            // You should get the sender's designation from their user profile
+            'senderDesignation':
+                'Safety Officer', // Example: Replace with actual sender's designation
+          });
+
+      // 3. Clear the input field after sending
+      _messageController.clear();
+
+      // 4. Show a local notification for testing
+      NotificationService.showTestNotification();
+      print('Message sent, triggering test notification.');
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to send message: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppbarCustom(),
@@ -114,20 +180,21 @@ class _ChatScreenState extends State<ChatScreen> {
               ],
             ),
             child: DropdownButtonFormField<String>(
-               dropdownColor:Colors.white,
+              dropdownColor: Colors.white,
               value: selectedDepartment,
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 labelText: "Select Department",
               ),
-              icon: const Icon(Icons.arrow_drop_down_circle, color: Colors.blue),
+              icon: const Icon(
+                Icons.arrow_drop_down_circle,
+                color: Colors.blue,
+              ),
               style: const TextStyle(color: Colors.black, fontSize: 16),
-              items: departmentDesignations.keys.map((dept) {
-                return DropdownMenuItem(
-                  value: dept,
-                  child: Text(dept),
-                );
-              }).toList(),
+              items:
+                  departmentDesignations.keys.map((dept) {
+                    return DropdownMenuItem(value: dept, child: Text(dept));
+                  }).toList(),
               onChanged: (value) {
                 setState(() {
                   selectedDepartment = value;
@@ -153,23 +220,28 @@ class _ChatScreenState extends State<ChatScreen> {
               ],
             ),
             child: DropdownButtonFormField<String>(
-              dropdownColor:Colors.white,
+              dropdownColor: Colors.white,
               value: selectedDesignation,
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 labelText: "Select Designation",
               ),
-              icon: const Icon(Icons.arrow_drop_down_circle, color: Colors.green),
+              icon: const Icon(
+                Icons.arrow_drop_down_circle,
+                color: Colors.green,
+              ),
               style: const TextStyle(color: Colors.black, fontSize: 16),
-              items: (selectedDepartment != null)
-                  ? departmentDesignations[selectedDepartment]!
-                      .map((designation) {
-                      return DropdownMenuItem(
-                        value: designation,
-                        child: Text(designation),
-                      );
-                    }).toList()
-                  : [],
+              items:
+                  (selectedDepartment != null)
+                      ? departmentDesignations[selectedDepartment]!.map((
+                        designation,
+                      ) {
+                        return DropdownMenuItem(
+                          value: designation,
+                          child: Text(designation),
+                        );
+                      }).toList()
+                      : [],
               onChanged: (value) {
                 setState(() {
                   selectedDesignation = value;
@@ -230,6 +302,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   Expanded(
                     child: TextField(
+                      // --- BIND CONTROLLER TO TEXTFIELD ---
+                      controller: _messageController,
                       decoration: InputDecoration(
                         hintText: "Type a message",
                         filled: true,
@@ -247,7 +321,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.send, color: Colors.blue),
-                    onPressed: () {},
+                    // --- CALL THE SEND FUNCTION ONPRESSED ---
+                    onPressed: _sendMessage,
                   ),
                 ],
               ),
@@ -270,7 +345,7 @@ class _ChatScreenState extends State<ChatScreen> {
           isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Text(
-          "$sender   $time",
+          "$sender  $time",
           style: const TextStyle(fontSize: 12, color: Colors.grey),
         ),
         const SizedBox(height: 4),
