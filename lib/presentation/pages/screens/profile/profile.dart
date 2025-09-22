@@ -121,75 +121,10 @@ class _ProfileState extends State<Profile> {
                 ),
                 const Divider(),
 
+                // Link Accounts → Bottom Sheet
                 GestureDetector(
                   onTap: () {
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return AlertDialog(
-                          title: const Text("Link Accounts"),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ListTile(
-                                leading: const Icon(
-                                  Icons.email,
-                                  color: Colors.blue,
-                                ),
-                                title: const Text("Gmail"),
-                                trailing: const Icon(
-                                  Icons.arrow_forward_ios,
-                                  size: 15,
-                                ),
-                                onTap: () {
-                                  Navigator.pop(context); // close dialog
-                                  // TODO: Implement Gmail OAuth linking
-                                  print("Gmail linking tapped");
-                                },
-                              ),
-                              ListTile(
-                                leading: const Icon(
-                                  Icons.storage,
-                                  color: Colors.blue,
-                                ),
-                                title: const Text("SharePoint"),
-                                trailing: const Icon(
-                                  Icons.arrow_forward_ios,
-                                  size: 15,
-                                ),
-                                onTap: () {
-                                  Navigator.pop(context); // close dialog
-                                  // TODO: Implement SharePoint linking
-                                  print("SharePoint linking tapped");
-                                },
-                              ),
-                              ListTile(
-                                leading: const Icon(
-                                  Icons.chat,
-                                  color: Colors.blue,
-                                ),
-                                title: const Text("WhatsApp"),
-                                trailing: const Icon(
-                                  Icons.arrow_forward_ios,
-                                  size: 15,
-                                ),
-                                onTap: () {
-                                  Navigator.pop(context); // close dialog
-                                  // TODO: Implement WhatsApp linking
-                                  print("WhatsApp linking tapped");
-                                },
-                              ),
-                            ],
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: const Text("Cancel"),
-                            ),
-                          ],
-                        );
-                      },
-                    );
+                    _showLinkAccountsSheet(context);
                   },
                   child: buildOptionRow(Icons.link, "Link Accounts"),
                 ),
@@ -211,14 +146,13 @@ class _ProfileState extends State<Profile> {
                               child: const Text('No'),
                             ),
                             TextButton(
-                              onPressed:
-                                  () => Navigator.pushAndRemoveUntil(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => Loginpage(),
-                                    ),
-                                    (route) => false,
-                                  ),
+                              onPressed: () => Navigator.pushAndRemoveUntil(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => Loginpage(),
+                                ),
+                                (route) => false,
+                              ),
                               child: const Text('Yes'),
                             ),
                           ],
@@ -257,18 +191,100 @@ class _ProfileState extends State<Profile> {
     );
   }
 
+  /// Row builder for profile options
   Widget buildOptionRow(IconData icon, String title) {
-    return GestureDetector(
-      onTap: () {},
-      child: Row(
+    return Row(
+      children: [
+        Padding(padding: const EdgeInsets.all(14.0), child: Icon(icon)),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Bottom sheet for linking accounts
+  void _showLinkAccountsSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor:Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildLinkOption(
+                context: context,
+                imagePath: 'assets/images/gmail.jpg',
+                label: 'Gmail',
+                onTap: () {
+                  Navigator.pop(context);
+                  print("Gmail linking tapped");
+                },
+              ),
+              _buildLinkOption(
+                context: context,
+                imagePath: 'assets/images/sharepoint.png',
+                label: 'SharePoint',
+                onTap: () {
+                  Navigator.pop(context);
+                  print("SharePoint linking tapped");
+                },
+              ),
+              _buildLinkOption(
+                context: context,
+                imagePath: 'assets/images/whatsapp.jpg',
+                label: 'WhatsApp',
+                onTap: () {
+                  Navigator.pop(context);
+                  print("WhatsApp linking tapped");
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// Reusable widget for link options
+  Widget _buildLinkOption({
+    required BuildContext context,
+    required String imagePath,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(padding: const EdgeInsets.all(14.0), child: Icon(icon)),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(
-              title,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.blue.withOpacity(0.1),
             ),
+            child: Image.asset(
+              imagePath,
+              width: 30,
+              height: 30,
+              fit: BoxFit.contain,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ],
       ),

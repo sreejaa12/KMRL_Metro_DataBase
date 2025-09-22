@@ -127,15 +127,17 @@ Now summarize this document and choose the best designation for it. Document:\n$
         'AiService: raw summarize+designate response: ${out.length} chars',
       );
 
-      if (out.isEmpty)
+      if (out.isEmpty) {
         return {'summary': _extractiveSummary(text), 'designation': 'Pending'};
+      }
 
       // Try to locate a JSON object in the response
       String raw = out;
       final start = raw.indexOf('{');
       final end = raw.lastIndexOf('}');
-      if (start != -1 && end != -1 && end > start)
+      if (start != -1 && end != -1 && end > start) {
         raw = raw.substring(start, end + 1);
+      }
 
       try {
         final Map<String, dynamic> j = jsonDecode(raw) as Map<String, dynamic>;
@@ -147,10 +149,11 @@ Now summarize this document and choose the best designation for it. Document:\n$
           (r) => r.toLowerCase() == designation.toLowerCase(),
           orElse: () => 'Pending',
         );
-        if (match == 'Pending')
+        if (match == 'Pending') {
           designation = 'Pending';
-        else
+        } else {
           designation = match;
+        }
 
         return {'summary': summary, 'designation': designation};
       } catch (e) {

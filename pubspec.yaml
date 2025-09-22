@@ -53,6 +53,11 @@ dependencies:
   http: ^1.5.0
   syncfusion_flutter_pdfviewer: ^31.1.19
   
+  
+  
+  
+  
+  
 
 dev_dependencies:
   flutter_test:
@@ -82,6 +87,9 @@ flutter:
     - assets/images/kochimetro.jpg
     - assets/images/metrologo.png
     - assets/animations/metrorail.json
+    - assets/images/gmail.jpg
+    - assets/images/whatsapp.jpg
+    - assets/images/sharepoint.png
     
     
 

@@ -216,13 +216,7 @@ class DocumentDetailsScreen extends StatelessWidget {
                       children: const [
                         Icon(Icons.auto_awesome, color: Colors.blue),
                         SizedBox(width: 6),
-                        Text(
-                          "AI Summary",
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
+                        
                       ],
                     ),
                     Container(
@@ -245,7 +239,7 @@ class DocumentDetailsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const SizedBox(height: 8),
-                // AI summary (from Firestore)
+             
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
@@ -267,7 +261,7 @@ class DocumentDetailsScreen extends StatelessWidget {
                       Text(
                         summary,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize:16,
                           color: Colors.black87,
                         ),
                       ),

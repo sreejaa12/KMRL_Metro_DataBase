@@ -18,6 +18,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final String uid = FirebaseAuth.instance.currentUser!.uid;
   final ValueNotifier<int> _awaitingReviewCount = ValueNotifier<int>(0);
   final ValueNotifier<int> _approvedCount = ValueNotifier<int>(0);
+  final ValueNotifier<int> _actionRequiredCount = ValueNotifier<int>(0);
 
   @override
   Widget build(BuildContext context) {
@@ -124,12 +125,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
 
-                  _buildStatCard(
-                    "Action Required",
-                    "0",
-                    Icons.pending_actions_outlined,
-                    const Color.fromARGB(255, 210, 198, 91),
-                    Colors.yellow[100]!,
+                  ValueListenableBuilder<int>(
+                    valueListenable: _actionRequiredCount,
+                    builder: (context, value, child) {
+                      return _buildStatCard(
+                        "Pending Actions",
+                        value.toString(),
+                        Icons.pending_actions_outlined,
+                        const Color.fromARGB(255, 210, 198, 91),
+                        Colors.yellow[100]!,
+                      );
+                    },
                   ),
                 ],
               ),
@@ -202,6 +208,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           if (mounted) {
                             _awaitingReviewCount.value = 0;
                             _approvedCount.value = 0;
+                            _actionRequiredCount.value = 0;
                           }
                         });
                         return const Text("No documents found");
@@ -255,11 +262,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       // compute counts
                       int approvedCount = 0;
                       int awaitingCount = 0;
+                      int actionRequiredCount = 0;
                       for (final d in dedupedList) {
                         final data = d.data() as Map<String, dynamic>;
                         final bool isApproved =
                             (data['approved'] == true) ||
                             (data['status'] == 'approved');
+                        final bool isActionRequired =
+                            data['actionRequired'] == true;
+
+                        if (isActionRequired) actionRequiredCount++;
                         if (isApproved) {
                           approvedCount++;
                         } else {
@@ -271,6 +283,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         if (mounted) {
                           _awaitingReviewCount.value = awaitingCount;
                           _approvedCount.value = approvedCount;
+                          _actionRequiredCount.value = actionRequiredCount;
                         }
                       });
 
