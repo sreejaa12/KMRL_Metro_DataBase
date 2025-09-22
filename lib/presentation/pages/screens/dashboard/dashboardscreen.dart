@@ -45,16 +45,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text("Welcome, Employee",
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        const Text(
+                          "Welcome, Employee",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Text("Your Document Hub Dashboard",
-                            style: TextStyle(fontSize: 14, color: Colors.grey[600])),
+                        Text(
+                          "Your Document Hub Dashboard",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[600],
+                          ),
+                        ),
                       ],
                     ),
                     const CircleAvatar(
                       radius: 24,
-                      backgroundImage: AssetImage("assets/images/kochimetro.jpg"),
+                      backgroundImage: AssetImage(
+                        "assets/images/kochimetro.jpg",
+                      ),
                     ),
                   ],
                 ),
@@ -76,7 +88,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       );
                     },
                   ),
-                  const SizedBox(width: 12),
+
                   ValueListenableBuilder<int>(
                     valueListenable: _approvedCount,
                     builder: (context, value, child) {
@@ -96,8 +108,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      Navigator.push(context,
-                          MaterialPageRoute(builder: (ctx) => const Directivesscreen()));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (ctx) => const Directivesscreen(),
+                        ),
+                      );
                     },
                     child: _buildStatCard(
                       "New Directives",
@@ -107,7 +123,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Colors.blue[100]!,
                     ),
                   ),
-                  const SizedBox(width: 12),
+
                   _buildStatCard(
                     "Action Required",
                     "0",
@@ -123,17 +139,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
-                  Text("Received Documents",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  Text("Tap to View",
-                      style: TextStyle(fontSize: 14, color: Colors.blue, fontWeight: FontWeight.bold)),
+                  Text(
+                    "Received Documents",
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    "Tap to View",
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.blue,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
 
               // Firestore documents list
               StreamBuilder<DocumentSnapshot>(
-                stream: FirebaseFirestore.instance.collection('users').doc(uid).snapshots(),
+                stream:
+                    FirebaseFirestore.instance
+                        .collection('users')
+                        .doc(uid)
+                        .snapshots(),
                 builder: (context, profileSnap) {
                   if (profileSnap.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
@@ -142,22 +170,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     return const Text('No profile found');
                   }
 
-                  final profile = profileSnap.data!.data() as Map<String, dynamic>;
-                  final myDesignation = (profile['designation'] as String?)?.trim() ?? '';
+                  final profile =
+                      profileSnap.data!.data() as Map<String, dynamic>;
+                  final myDesignation =
+                      (profile['designation'] as String?)?.trim() ?? '';
 
-                  final Stream<QuerySnapshot> docsStream = (myDesignation.isNotEmpty &&
-                          myDesignation.toLowerCase() != 'pending')
-                      ? FirebaseFirestore.instance
-                          .collectionGroup('documents')
-                          .where('designation', isEqualTo: myDesignation)
-                          .orderBy('uploadedAt', descending: true)
-                          .snapshots()
-                      : FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(uid)
-                          .collection('documents')
-                          .orderBy('uploadedAt', descending: true)
-                          .snapshots();
+                  final Stream<QuerySnapshot> docsStream =
+                      (myDesignation.isNotEmpty &&
+                              myDesignation.toLowerCase() != 'pending')
+                          ? FirebaseFirestore.instance
+                              .collectionGroup('documents')
+                              .where('designation', isEqualTo: myDesignation)
+                              .orderBy('uploadedAt', descending: true)
+                              .snapshots()
+                          : FirebaseFirestore.instance
+                              .collection('users')
+                              .doc(uid)
+                              .collection('documents')
+                              .orderBy('uploadedAt', descending: true)
+                              .snapshots();
 
                   return StreamBuilder<QuerySnapshot>(
                     stream: docsStream,
@@ -182,18 +213,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       final Map<String, QueryDocumentSnapshot> unique = {};
                       for (final d in docs) {
                         final data = d.data() as Map<String, dynamic>;
-                        final String key = (data['sourceDocId'] as String?)
-                                ?? (data['url'] as String?)
-                                ?? ('${(data['filename'] ?? '')}_${(data['uploadedBy'] ?? data['senderUid'] ?? '')}');
+                        final String key =
+                            (data['sourceDocId'] as String?) ??
+                            (data['url'] as String?) ??
+                            ('${(data['filename'] ?? '')}_${(data['uploadedBy'] ?? data['senderUid'] ?? '')}');
                         if (!unique.containsKey(key)) {
                           unique[key] = d;
                         } else {
                           final existing = unique[key]!;
-                          final existingData = existing.data() as Map<String, dynamic>;
-                          final Timestamp? existingTs = (existingData['uploadedAt'] as Timestamp?);
-                          final Timestamp? newTs = (data['uploadedAt'] as Timestamp?);
-                          final int existingMillis = existingTs?.millisecondsSinceEpoch ?? 0;
-                          final int newMillis = newTs?.millisecondsSinceEpoch ?? 0;
+                          final existingData =
+                              existing.data() as Map<String, dynamic>;
+                          final Timestamp? existingTs =
+                              (existingData['uploadedAt'] as Timestamp?);
+                          final Timestamp? newTs =
+                              (data['uploadedAt'] as Timestamp?);
+                          final int existingMillis =
+                              existingTs?.millisecondsSinceEpoch ?? 0;
+                          final int newMillis =
+                              newTs?.millisecondsSinceEpoch ?? 0;
                           if (newMillis > existingMillis) unique[key] = d;
                         }
                       }
@@ -204,8 +241,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       dedupedList.sort((a, b) {
                         final aData = a.data() as Map<String, dynamic>;
                         final bData = b.data() as Map<String, dynamic>;
-                        final aTs = (aData['uploadedAt'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
-                        final bTs = (bData['uploadedAt'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
+                        final aTs =
+                            (aData['uploadedAt'] as Timestamp?)
+                                ?.millisecondsSinceEpoch ??
+                            0;
+                        final bTs =
+                            (bData['uploadedAt'] as Timestamp?)
+                                ?.millisecondsSinceEpoch ??
+                            0;
                         return bTs.compareTo(aTs);
                       });
 
@@ -214,7 +257,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       int awaitingCount = 0;
                       for (final d in dedupedList) {
                         final data = d.data() as Map<String, dynamic>;
-                        final bool isApproved = (data['approved'] == true) || (data['status'] == 'approved');
+                        final bool isApproved =
+                            (data['approved'] == true) ||
+                            (data['status'] == 'approved');
                         if (isApproved) {
                           approvedCount++;
                         } else {
@@ -230,42 +275,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       });
 
                       return Column(
-                        children: dedupedList.map((doc) {
-                          final data = doc.data() as Map<String, dynamic>;
-                          final title = data["filename"] ?? "Untitled";
-                          final summary = data["summary"] ?? "No summary yet...";
-                          final role = data["designation"] ?? data["role"] ?? "Unassigned";
+                        children:
+                            dedupedList.map((doc) {
+                              final data = doc.data() as Map<String, dynamic>;
+                              final title = data["filename"] ?? "Untitled";
+                              final summary =
+                                  data["summary"] ?? "No summary yet...";
+                              final role =
+                                  data["designation"] ??
+                                  data["role"] ??
+                                  "Unassigned";
 
-                          String uploaderUid = uid;
-                          try {
-                            final parent = doc.reference.parent.parent;
-                            if (parent != null) uploaderUid = parent.id;
-                          } catch (_) {}
+                              String uploaderUid = uid;
+                              try {
+                                final parent = doc.reference.parent.parent;
+                                if (parent != null) uploaderUid = parent.id;
+                              } catch (_) {}
 
-                          return GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => ReviewerDocumentscreen(
-                                    title: title,
-                                    aitext: summary,
-                                    url: data["url"] ?? '',
-                                    uid: uploaderUid,
-                                    docId: doc.id,
-                                  ),
+                              return GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) => ReviewerDocumentscreen(
+                                            title: title,
+                                            aitext: summary,
+                                            url: data["url"] ?? '',
+                                            uid: uploaderUid,
+                                            docId: doc.id,
+                                          ),
+                                    ),
+                                  );
+                                },
+                                child: _buildDocumentCard(
+                                  title,
+                                  summary.length > 40
+                                      ? "${summary.substring(0, 40)}..."
+                                      : summary,
+                                  role,
+                                  Colors.blue[100]!,
+                                  Colors.blue,
                                 ),
                               );
-                            },
-                            child: _buildDocumentCard(
-                              title,
-                              summary.length > 40 ? "${summary.substring(0, 40)}..." : summary,
-                              role,
-                              Colors.blue[100]!,
-                              Colors.blue,
-                            ),
-                          );
-                        }).toList(),
+                            }).toList(),
                       );
                     },
                   );
@@ -291,7 +344,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Card(
         color: Colors.white,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 5),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -306,7 +359,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 10),
               Text(
                 count,
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 10),
               Text(
@@ -351,9 +407,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(subtitle, style: TextStyle(fontSize: 12, color: Colors.grey[600]), overflow: TextOverflow.ellipsis),
+                Text(
+                  subtitle,
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),
@@ -363,7 +429,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               color: priorityColor.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(priority, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: priorityColor)),
+            child: Text(
+              priority,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: priorityColor,
+              ),
+            ),
           ),
           const SizedBox(width: 8),
           const Icon(Icons.chevron_right, color: Colors.grey),
@@ -372,4 +445,3 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 }
-// ...existing code...

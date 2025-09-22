@@ -17,7 +17,7 @@ class AppbarCustom extends StatelessWidget implements PreferredSizeWidget {
           ),
           const SizedBox(width: 8),
           const Text(
-            "KMRL Connect",
+            "KMRL DocHub",
             style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
           ),
         ],
