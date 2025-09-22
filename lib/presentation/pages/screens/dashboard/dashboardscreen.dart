@@ -110,7 +110,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(width: 12),
                   _buildStatCard(
                     "Action Required",
-                    "8",
+                    "0",
                     Icons.pending_actions_outlined,
                     const Color.fromARGB(255, 210, 198, 91),
                     Colors.yellow[100]!,
