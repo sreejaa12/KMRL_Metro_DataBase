@@ -23,7 +23,6 @@ void main() async {
   // Initialize custom notification service (implementation not shown here)
   await NotificationService.initialize();
 
-
   runApp(const MyApp());
 }
 

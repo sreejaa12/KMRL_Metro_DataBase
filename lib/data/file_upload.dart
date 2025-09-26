@@ -74,26 +74,27 @@ class FileUploadProvider with ChangeNotifier {
             .doc(user.uid)
             .collection('documents')
             .add({
-          'filename': fileName,
-          'url': uploadedFileURL,
-          'uploadedAt': FieldValue.serverTimestamp(),
-          'uploadedBy': user.uid,
-          'extractedText': extractedText ?? '',
-          'summary': '',
-          'designation': 'Pending',
-        });
+              'filename': fileName,
+              'url': uploadedFileURL,
+              'uploadedAt': FieldValue.serverTimestamp(),
+              'uploadedBy': user.uid,
+              'extractedText': extractedText ?? '',
+              'summary': '',
+              'designation': 'Pending',
+            });
 
         // Navigate to details page (optional)
         try {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => DocumentDetailsScreen(
-                docId: docRef.id,
-                title: fileName,
-                url: uploadedFileURL ?? '',
-                extractedText: extractedText ?? '',
-              ),
+              builder:
+                  (_) => DocumentDetailsScreen(
+                    docId: docRef.id,
+                    title: fileName,
+                    url: uploadedFileURL ?? '',
+                    extractedText: extractedText ?? '',
+                  ),
             ),
           );
         } catch (e) {
@@ -128,18 +129,20 @@ class FileUploadProvider with ChangeNotifier {
                 .set(docData);
 
             // 5️⃣ Distribute doc to all receivers with same designation
-            final receivers = await firestore
-                .collection('users')
-                .where('designation', isEqualTo: designation)
-                .get();
+            final receivers =
+                await firestore
+                    .collection('users')
+                    .where('designation', isEqualTo: designation)
+                    .get();
 
             for (var receiver in receivers.docs) {
               // Create a unique document ID for each recipient
-              final receiverDocId = firestore
-                  .collection('users')
-                  .doc(receiver.id)
-                  .collection('documents')
-                  .doc();
+              final receiverDocId =
+                  firestore
+                      .collection('users')
+                      .doc(receiver.id)
+                      .collection('documents')
+                      .doc();
 
               await firestore
                   .collection('users')
