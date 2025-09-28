@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:translator/translator.dart';
 
 class ReviewerDocumentscreen extends StatefulWidget {
   final String uid;
@@ -26,6 +27,38 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
   bool _loadingApprove = false;
   bool _loadingDelete = false;
   bool _loadingPending = false;
+  String _selectedLanguage = "English";
+
+  // New state variables for translation
+  String _originalSummary = "";
+  String? _translatedSummary;
+  bool _isTranslating = false;
+
+  // Translation function
+  Future<void> _performTranslation() async {
+    if (_originalSummary.isEmpty ||
+        _originalSummary == "AI summary is being generated...") {
+      return; // Don't translate placeholder text
+    }
+
+    setState(() => _isTranslating = true);
+    try {
+      final translator = GoogleTranslator();
+      final translation =
+          await translator.translate(_originalSummary, from: 'en', to: 'ml');
+      if (mounted) {
+        setState(() {
+          _translatedSummary = translation.text;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _translatedSummary = "Translation failed.");
+      }
+    } finally {
+      if (mounted) setState(() => _isTranslating = false);
+    }
+  }
 
   Future<void> _approveDocument() async {
     setState(() => _loadingApprove = true);
@@ -47,7 +80,7 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Document approved')),
         );
-        Navigator.of(context).pop(); // Dashboard stream will reflect counts
+        Navigator.of(context).pop();
       }
     } catch (e) {
       if (mounted) {
@@ -67,8 +100,12 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
         title: const Text('Confirm delete'),
         content: const Text('Delete this document only from your inbox?'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Delete', style: TextStyle(color: Colors.red))),
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Delete', style: TextStyle(color: Colors.red))),
         ],
       ),
     );
@@ -88,7 +125,7 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Document deleted from your inbox')),
         );
-        Navigator.of(context).pop(); // return to dashboard
+        Navigator.of(context).pop();
       }
     } catch (e) {
       if (mounted) {
@@ -110,7 +147,6 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
           .collection('documents')
           .doc(widget.docId);
 
-      // Mark as pending and flag actionRequired so dashboard can count it
       await docRef.update({
         'status': 'pending',
         'approved': false,
@@ -119,11 +155,14 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Marked as pending')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Marked as pending')));
         Navigator.of(context).pop();
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Failed: $e')));
     } finally {
       if (mounted) setState(() => _loadingPending = false);
     }
@@ -169,9 +208,22 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
           }
 
           final data = snapshot.data!.data() as Map<String, dynamic>;
-          final summary = (data["summary"] as String?) ?? widget.aitext ?? "AI summary is being generated...";
+          final summary = (data["summary"] as String?) ??
+              widget.aitext ??
+              "AI summary is being generated...";
           final role = (data["designation"] as String?) ?? "Unassigned";
-          final bool isApproved = (data['approved'] == true) || (data['status'] == 'approved');
+          final bool isApproved =
+              (data['approved'] == true) || (data['status'] == 'approved');
+
+          // Update original summary and handle re-translation if needed
+          if (summary != _originalSummary) {
+            _originalSummary = summary;
+            _translatedSummary = null; // Reset translation
+            if (_selectedLanguage == 'Malayalam') {
+              WidgetsBinding.instance
+                  .addPostFrameCallback((_) => _performTranslation());
+            }
+          }
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -179,21 +231,31 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Title & meta
-                Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text(widget.title,
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Text("Role: $role", style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                    Text("Role: $role",
+                        style:
+                            const TextStyle(fontSize: 14, color: Colors.grey)),
                     const SizedBox(width: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(color: Colors.red.shade100, borderRadius: BorderRadius.circular(8)),
-                      child: const Text("High priority", style: TextStyle(color: Colors.red, fontSize: 12)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                          color: Colors.red.shade100,
+                          borderRadius: BorderRadius.circular(8)),
+                      child: const Text("High priority",
+                          style: TextStyle(color: Colors.red, fontSize: 12)),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text("Document ID: ${widget.docId}", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                Text("Document ID: ${widget.docId}",
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
 
                 // View button
@@ -202,54 +264,155 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
                       minimumSize: const Size(double.infinity, 48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     onPressed: () async {
                       final uri = Uri.tryParse(widget.url);
                       if (uri != null && await canLaunchUrl(uri)) {
-                        await launchUrl(uri, mode: LaunchMode.externalApplication);
+                        await launchUrl(uri,
+                            mode: LaunchMode.externalApplication);
                       } else {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Could not open document")));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text("Could not open document")));
                       }
                     },
                     icon: const Icon(Icons.remove_red_eye, color: Colors.white),
-                    label: const Text("View Document", style: TextStyle(color: Colors.white, fontSize: 16)),
+                    label: const Text("View Document",
+                        style: TextStyle(color: Colors.white, fontSize: 16)),
                   ),
                 ),
                 const SizedBox(height: 20),
 
-                // AI Summary
-                Row(children: const [Icon(Icons.auto_awesome, color: Colors.blue), SizedBox(width: 6), Text("Insights", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))]),
+                // Insights + Language Selector Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: const [
+                        Icon(Icons.auto_awesome, color: Colors.blue),
+                        SizedBox(width: 6),
+                        Text(
+                          "Insights",
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                      ],
+                    ),
+                    // Language Dropdown
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _selectedLanguage,
+                          icon: const Icon(Icons.arrow_drop_down,
+                              size: 18, color: Colors.black),
+                          items: const [
+                            DropdownMenuItem(
+                              value: "English",
+                              child: Row(
+                                children: [
+                                  Icon(Icons.language,
+                                      size: 18, color: Colors.black),
+                                  SizedBox(width: 6),
+                                  Text("English"),
+                                ],
+                              ),
+                            ),
+                            DropdownMenuItem(
+                              value: "Malayalam",
+                              child: Row(
+                                children: [
+                                  Icon(Icons.language,
+                                      size: 18, color: Colors.black),
+                                  SizedBox(width: 6),
+                                  Text("Malayalam"),
+                                ],
+                              ),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            if (value == null || value == _selectedLanguage)
+                              return;
+                            setState(() {
+                              _selectedLanguage = value;
+                              if (value == 'Malayalam' &&
+                                  _translatedSummary == null) {
+                                _performTranslation();
+                              }
+                            });
+                          },
+                          dropdownColor: Colors.grey.shade200,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 8),
-                const Text('AI Summary', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                const Text('AI Summary',
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 8),
+                // Modified Container to show translation
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: const Color.fromARGB(255, 38, 210, 204), borderRadius: BorderRadius.circular(8)),
-                  child: Text(summary, style: const TextStyle(fontSize: 13)),
+                  decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 38, 210, 204),
+                      borderRadius: BorderRadius.circular(8)),
+                  child: _isTranslating
+                      ? const Center(
+                          child:
+                              SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.0,)
+                              )
+                        )
+                      : Text(
+                          _selectedLanguage == 'Malayalam'
+                              ? (_translatedSummary ?? _originalSummary)
+                              : _originalSummary,
+                          style: const TextStyle(fontSize: 13),
+                        ),
                 ),
                 const SizedBox(height: 16),
 
-                // Note: extracted text removed from UI per request
-
                 // Actions
-                const Text("Actions", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                const Text("Actions",
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: isApproved ? Colors.grey : Colors.green,
+                          backgroundColor:
+                              isApproved ? Colors.grey : Colors.green,
                           minimumSize: const Size(double.infinity, 48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
-                        onPressed: isApproved || _loadingApprove ? null : _approveDocument,
-                        icon: const Icon(Icons.check_circle, color: Colors.white),
+                        onPressed:
+                            isApproved || _loadingApprove ? null : _approveDocument,
+                        icon:
+                            const Icon(Icons.check_circle, color: Colors.white),
                         label: _loadingApprove
-                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                            : const Text("Approve", style: TextStyle(color: Colors.white)),
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                    color: Colors.white, strokeWidth: 2))
+                            : const Text("Approve",
+                                style: TextStyle(color: Colors.white)),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -258,14 +421,17 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blue,
                           minimumSize: const Size(double.infinity, 48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: () {
-                          // forward functionality placeholder
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Forward not implemented')));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Forward not implemented')));
                         },
                         icon: const Icon(Icons.send, color: Colors.white),
-                        label: const Text("Forward", style: TextStyle(color: Colors.white)),
+                        label: const Text("Forward",
+                            style: TextStyle(color: Colors.white)),
                       ),
                     ),
                   ],
@@ -278,11 +444,20 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.orange.shade200,
                           minimumSize: const Size(double.infinity, 48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: _loadingPending ? null : _markPending,
-                        icon: _loadingPending ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.access_time, color: Colors.black),
-                        label: const Text("Mark Pending", style: TextStyle(color: Colors.black)),
+                        icon: _loadingPending
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2))
+                            : const Icon(Icons.access_time,
+                                color: Colors.black),
+                        label: const Text("Mark Pending",
+                            style: TextStyle(color: Colors.black)),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -291,14 +466,18 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.grey.shade300,
                           minimumSize: const Size(double.infinity, 48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: () {
-                          // add note placeholder
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add note not implemented')));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Add note not implemented')));
                         },
-                        icon: const Icon(Icons.note_add, color: Colors.black),
-                        label: const Text("Add Note", style: TextStyle(color: Colors.black)),
+                        icon:
+                            const Icon(Icons.note_add, color: Colors.black),
+                        label: const Text("Add Note",
+                            style: TextStyle(color: Colors.black)),
                       ),
                     ),
                   ],
@@ -306,19 +485,28 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
                 const SizedBox(height: 20),
 
                 // Feedback & Notes (static placeholders)
-                const Text("Feedback & Notes", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                const Text("Feedback & Notes",
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 12),
                 ListTile(
-                  leading: const CircleAvatar(backgroundColor: Colors.blue, child: Icon(Icons.person, color: Colors.white)),
+                  leading: const CircleAvatar(
+                      backgroundColor: Colors.blue,
+                      child: Icon(Icons.person, color: Colors.white)),
                   title: const Text("Sender Name"),
-                  subtitle: const Text("Document sent for review and approval"),
-                  trailing: const Text("10:06 AM", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                  subtitle:
+                      const Text("Document sent for review and approval"),
+                  trailing: const Text("10:06 AM",
+                      style: TextStyle(color: Colors.grey, fontSize: 12)),
                 ),
                 ListTile(
-                  leading: const CircleAvatar(backgroundColor: Colors.orange, child: Icon(Icons.person, color: Colors.white)),
+                  leading: const CircleAvatar(
+                      backgroundColor: Colors.orange,
+                      child: Icon(Icons.person, color: Colors.white)),
                   title: const Text("Recipient Name"),
                   subtitle: const Text("Received and under Review"),
-                  trailing: const Text("11:00 AM", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                  trailing: const Text("11:00 AM",
+                      style: TextStyle(color: Colors.grey, fontSize: 12)),
                 ),
 
                 const SizedBox(height: 20),
@@ -330,18 +518,27 @@ class _ReviewerDocumentscreenState extends State<ReviewerDocumentscreen> {
                       child: TextField(
                         decoration: InputDecoration(
                           hintText: "Reply or add Classification",
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 12),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(
                       onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Send not implemented')));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text('Send not implemented')));
                       },
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), padding: const EdgeInsets.all(14)),
-                      child: const Text("Send", style: TextStyle(color: Colors.white)),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.all(14)),
+                      child: const Text("Send",
+                          style: TextStyle(color: Colors.white)),
                     ),
                   ],
                 ),

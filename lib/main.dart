@@ -2,11 +2,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:kmrldb/data/file_upload.dart';
+import 'package:kmrldb/data/services/apploger.dart';
 import 'package:kmrldb/firebase_options.dart';
 import 'package:kmrldb/presentation/pages/screens/splashcreen.dart';
 import 'package:provider/provider.dart';
-
-import 'data/services/apploger.dart';
 
 /// Handles background messages from FCM
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -17,8 +16,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
- // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   // Initialize custom notification service (implementation not shown here)
   await NotificationService.initialize();
@@ -41,11 +40,6 @@ class MyApp extends StatelessWidget {
 
       if (message.notification != null) {
         print('Message also contained a notification: ${message.notification}');
-        // You could show an in-app dialog or snackbar here if you want,
-        // but the system will not show a standard notification.
-        // Since you want to avoid local notifications, this is where you'd
-        // build a custom UI element to alert the user.
-        // For now, we just print it.
       }
     });
 
@@ -59,6 +53,7 @@ class MyApp extends StatelessWidget {
           primarySwatch: Colors.blue,
           scaffoldBackgroundColor: Colors.grey[100],
         ),
+        // Start with the Splashscreen, which will then navigate to the AuthWrapper.
         home: const Splashscreen(),
       ),
     );

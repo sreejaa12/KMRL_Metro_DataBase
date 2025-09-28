@@ -2,23 +2,21 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 
-/// A service class for interacting with the Google Gemini AI for text summarization
-/// and content analysis tasks. It includes robust error handling and fallbacks.
+
 class AiService {
-  // Centralized configuration for API key and model names.
-  // This is a secure way to load secrets provided during the build process.
+  
   static final String _apiKey =
       const String.fromEnvironment('api_key', defaultValue: '');
   static final String _summaryModel = const String.fromEnvironment(
     'GEMINI_MODEL',
-    defaultValue: 'gemini-2.0-flash', // Updated to a modern, capable model
+    defaultValue: 'gemini-2.0-flash', 
   );
   static final String _designateModel = const String.fromEnvironment(
     'GEMINI_MODEL',
     defaultValue: 'gemini-1.5-flash',
   );
 
-  /// Generates a simple multi-line summary of the given text.
+ 
   static Future<String> summarizeText(String text) async {
     if (_apiKey.isEmpty) {
       debugPrint(
@@ -64,14 +62,12 @@ ${text.length > 20000 ? text.substring(0, 20000) : text}
     }
   }
 
-  /// Produces a summary and assigns a designation from a list of roles.
-  /// Returns a map with 'summary' and 'designation'.
-  /// Uses Gemini's dedicated JSON mode for reliable, structured output.
+  
   static Future<Map<String, String>> summarizeAndDesignate(
     String text, {
     List<String>? roles,
   }) async {
-    // Default roles if none are provided
+   
     roles ??= [
       'Operations Manager',
       'Chief Engineer',
@@ -112,7 +108,7 @@ ${text.length > 20000 ? text.substring(0, 20000) : text}
 ''';
 
     try {
-      // ** IMPROVEMENT: Use dedicated JSON mode for reliable structured output **
+      
       final generationConfig = GenerationConfig(
         responseMimeType: 'application/json',
       );
@@ -147,7 +143,7 @@ ${text.length > 20000 ? text.substring(0, 20000) : text}
         String designation =
             (parsedJson['designation'] as String?)?.trim() ?? 'Pending';
 
-        // Validate that the returned designation is in the allowed list
+        
         final match = roles.firstWhere(
           (r) => r.toLowerCase() == designation.toLowerCase(),
           orElse: () => 'Pending',
@@ -168,8 +164,7 @@ ${text.length > 20000 ? text.substring(0, 20000) : text}
     }
   }
 
-  /// A local, non-AI fallback summarizer that scores sentences based on
-  /// word frequency to extract the most "important" ones.
+ 
   static String _extractiveSummary(String text, {int lines = 4}) {
     if (text.trim().isEmpty) return 'No text available to summarize.';
 
