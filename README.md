@@ -50,20 +50,23 @@ Create a secure .env (or use Firebase environment config) with at least the foll
 Do NOT commit secrets to the repository. Use environment variables or Firebase config.
 
 ---
+# Flutter  Installations
+# Install dependencies
+`cd app`
+`flutter pub get`
 
-## Installation & local development
+# Analyze code
+`flutter analyze`
 
-1) Flutter app (app/):
+# Run tests
+`flutter test`
 
-- Install Flutter: https://flutter.dev/docs/get-started/install
-- From repository root: 
-  - cd app
-  - flutter pub get
-  - flutter run -d <device>
+# Run on device
+`flutter run -d <device-id>`
 
-Common Flutter commands:
-
-- flutter pub get - install packages- flutter build apk --release - build Android release- flutter build ios - build iOS app
+# Build for release
+`flutter build apk --release`
+`flutter build ios --release`
 
 2) Firebase (functions/):
 
