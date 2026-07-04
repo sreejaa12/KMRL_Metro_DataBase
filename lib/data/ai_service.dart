@@ -4,17 +4,15 @@ import 'package:google_generative_ai/google_generative_ai.dart';
 
 
 class AiService {
-  
-  static final String _apiKey =
-      const String.fromEnvironment('api_key', defaultValue: '');
-  static final String _summaryModel = const String.fromEnvironment(
-    'GEMINI_MODEL',
-    defaultValue: 'gemini-2.0-flash', 
-  );
-  static final String _designateModel = const String.fromEnvironment(
-    'GEMINI_MODEL',
-    defaultValue: 'gemini-1.5-flash',
-  );
+  // Runtime-injectable API key (set via AiService.setApiKey() at startup)
+  static String _apiKey = '';
+  static const String _summaryModel = 'gemini-2.0-flash';
+  static const String _designateModel = 'gemini-1.5-flash';
+
+  /// Call this once at app startup (e.g. from main()) after loading env.json.
+  static void setApiKey(String key) {
+    _apiKey = key;
+  }
 
  
   static Future<String> summarizeText(String text) async {

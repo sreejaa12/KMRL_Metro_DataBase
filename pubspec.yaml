@@ -95,6 +95,7 @@ flutter:
     - assets/images/gmail.jpg
     - assets/images/whatsapp.jpg
     - assets/images/sharepoint.png
+    - env.json
     
     
 

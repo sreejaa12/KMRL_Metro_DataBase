@@ -136,6 +136,9 @@ class FileUploadProvider with ChangeNotifier {
                     .get();
 
             for (var receiver in receivers.docs) {
+              // Skip distributing to the uploader themselves (already saved above)
+              if (receiver.id == user.uid) continue;
+
               // Create a unique document ID for each recipient
               final receiverDocId =
                   firestore
@@ -149,7 +152,12 @@ class FileUploadProvider with ChangeNotifier {
                   .doc(receiver.id)
                   .collection('documents')
                   .doc(receiverDocId.id)
-                  .set(docData);
+                  .set({
+                    ...docData,
+                    // Link back to original doc so dashboard can deduplicate
+                    'sourceDocId': docRef.id,
+                    'senderUid': user.uid,
+                  });
             }
           } catch (e) {
             debugPrint('AI summarize+designate failed: $e');
